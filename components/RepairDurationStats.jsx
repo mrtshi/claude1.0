@@ -100,7 +100,7 @@ export default function RepairDurationStats() {
       <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-5">
         <h3 className="font-semibold text-gray-800 mb-1">Сроки выполнения ремонта</h3>
         <p className="text-xs text-gray-400 mb-4">
-          Считается как разница между датой принятия заявки и датой выполнения ремонта.{" "}
+          Считается как разница между датой принятия заявки и датой выполнения ремонта. Учитываются только утверждённые заявки.{" "}
           <span className="text-green-700 font-medium">До 10 дней — норма</span>,{" "}
           <span className="text-yellow-700 font-medium">11–20 — внимание</span>,{" "}
           <span className="text-red-700 font-medium">от 21 — долго</span>.

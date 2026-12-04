@@ -7,6 +7,7 @@ import DailyChart from "../components/DailyChart";
 import RepeatTickets from "../components/RepeatTickets";
 import AdvancedSearch from "../components/AdvancedSearch";
 import RepairDurationStats from "../components/RepairDurationStats";
+import { sortStatusEntries } from "../lib/statusOrder";
 
 const TABS = [
   { key: "overview", label: "Обзор и исполнители" },
@@ -15,7 +16,8 @@ const TABS = [
   { key: "repeats", label: "Повторные заявки" },
 ];
 
-// Years available for quick selection and per-year columns
+// Quick-select year buttons next to the date range filter. Clicking one
+// sets the range to 1 Jan – 31 Dec of that year.
 const YEAR_BUTTONS = [2024, 2025, 2026];
 
 // Converts an HTML date input value (YYYY-MM-DD) to Russian dd.mm.yyyy
@@ -51,13 +53,6 @@ export default function AdminPage() {
   const [loadingStats, setLoadingStats] = useState(false);
   const [statusError, setStatusError] = useState("");
   const [statsError, setStatsError] = useState("");
-
-  // The year whose full range (01.01–31.12) is currently selected via
-  // the quick buttons; null when a custom date range is set.
-  const activeYear =
-    YEAR_BUTTONS.find(
-      (y) => startDate === `${y}-01-01` && endDate === `${y}-12-31`
-    ) ?? null;
 
   const fetchStatus = useCallback(async () => {
     setStatusError("");
@@ -165,19 +160,23 @@ export default function AdminPage() {
     }
   }
 
-  function handleReportsChanged() {
-    fetchStatus();
-    fetchStats();
-  }
-
-  function selectYear(y) {
-    if (activeYear === y) {
+  // Year buttons: select the whole year, or clear the dates if that year is
+  // already the active selection (so a second click goes back to all time).
+  function selectYear(year) {
+    const from = `${year}-01-01`;
+    const to = `${year}-12-31`;
+    if (startDate === from && endDate === to) {
       setStartDate("");
       setEndDate("");
     } else {
-      setStartDate(`${y}-01-01`);
-      setEndDate(`${y}-12-31`);
+      setStartDate(from);
+      setEndDate(to);
     }
+  }
+
+  function handleReportsChanged() {
+    fetchStatus();
+    fetchStats();
   }
 
   if (!authChecked) {
@@ -334,25 +333,6 @@ export default function AdminPage() {
             <div className="lg:col-span-2 flex flex-col gap-6 min-w-0">
               <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-5">
                 <h3 className="font-semibold text-gray-800 mb-4">Статистика по исполнителю</h3>
-
-                {/* Quick year selection */}
-                <div className="flex flex-wrap items-center gap-2 mb-4">
-                  <span className="text-xs text-gray-400 mr-1">Год:</span>
-                  {YEAR_BUTTONS.map((y) => (
-                    <button
-                      key={y}
-                      onClick={() => selectYear(y)}
-                      className={`px-4 py-1.5 text-sm font-medium rounded-md border transition-colors ${
-                        activeYear === y
-                          ? "bg-polair-blue text-white border-polair-blue"
-                          : "bg-white text-gray-600 border-gray-300 hover:border-polair-blue hover:text-polair-blue"
-                      }`}
-                    >
-                      {y}
-                    </button>
-                  ))}
-                </div>
-
                 <div className="flex flex-col sm:flex-row gap-3 mb-4 flex-wrap">
                   <select
                     value={executor}
@@ -366,6 +346,26 @@ export default function AdminPage() {
                       </option>
                     ))}
                   </select>
+                  <div className="flex items-center gap-1.5" role="group" aria-label="Быстрый выбор года">
+                    {YEAR_BUTTONS.map((y) => {
+                      const active = startDate === `${y}-01-01` && endDate === `${y}-12-31`;
+                      return (
+                        <button
+                          key={y}
+                          type="button"
+                          onClick={() => selectYear(y)}
+                          aria-pressed={active}
+                          className={`px-3 py-2 text-sm font-medium border rounded-md transition-colors ${
+                            active
+                              ? "bg-polair-blue text-white border-polair-blue"
+                              : "bg-white text-gray-700 border-gray-300 hover:bg-polair-light"
+                          }`}
+                        >
+                          {y}
+                        </button>
+                      );
+                    })}
+                  </div>
                   <div className="flex items-center gap-2">
                     <input
                       type="date"
@@ -404,7 +404,7 @@ export default function AdminPage() {
                     <div>
                       <p className="text-xs text-gray-400 mb-1">По статусам</p>
                       <div className="flex flex-col gap-1">
-                        {Object.entries(stats.executorStats.statusCounts || {}).map(
+                        {sortStatusEntries(Object.entries(stats.executorStats.statusCounts || {})).map(
                           ([s, c]) => (
                             <div key={s} className="flex justify-between text-xs">
                               <span className="text-gray-600 truncate pr-2">{s}</span>
@@ -443,113 +443,77 @@ export default function AdminPage() {
                 />
               )}
 
+              {stats?.executorStats && (
+                <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-4">
+                  <h3 className="font-semibold text-gray-800 text-sm mb-1">Средний чек</h3>
+                  <p className="text-[11px] text-gray-400 mb-3">
+                    {startDate || endDate
+                      ? `За период ${formatRuDate(startDate) || "…"} — ${formatRuDate(endDate) || "…"}`
+                      : "За всё время"}
+                  </p>
+                  {stats.executorStats.averageCheck !== null ? (
+                    <>
+                      <p className="text-2xl font-bold text-polair-dark">
+                        {stats.executorStats.averageCheck.toLocaleString("ru-RU", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}{" "}
+                        ₽
+                      </p>
+                      <p className="text-[11px] text-gray-400 mt-2">
+                        По {stats.executorStats.approvedCount} утверждённым заявкам на сумму{" "}
+                        {stats.executorStats.approvedSum.toLocaleString("ru-RU", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}{" "}
+                        ₽
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-gray-400 italic">
+                      Нет утверждённых заявок за выбранный период
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {stats?.topExecutorsByCount && stats.topExecutorsByCount.length > 0 && (
+                <div className="flex-1 bg-white border border-gray-200 rounded-xl shadow-sm p-5">
+                  <h3 className="font-semibold text-gray-800 mb-1">Топ исполнителей</h3>
+                  <p className="text-xs text-gray-400 mb-4">
+                    По количеству уникальных заявок за выбранный период
+                  </p>
+                  <div className="flex flex-col gap-2">
+                    {stats.topExecutorsByCount.map((e, i) => (
+                      <div key={e.executor + i} className="flex items-center gap-3">
+                        <span className="text-xs text-gray-400 w-5 flex-shrink-0 text-right">
+                          {i + 1}
+                        </span>
+                        <span className="text-sm text-gray-700 flex-1 min-w-0 truncate" title={e.executor}>
+                          {e.executor}
+                        </span>
+                        <span className="text-sm font-semibold text-polair-dark flex-shrink-0">
+                          {e.count}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Средний чек — колонки по годам */}
-          {stats?.yearly && (
-            <div className="mt-6">
-              <h3 className="font-semibold text-gray-800 mb-1">Средний чек по годам</h3>
-              <p className="text-xs text-gray-400 mb-4">
-                Утверждённые заявки за каждый год{executor ? ` · ${executor}` : ""}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {YEAR_BUTTONS.map((y) => {
-                  const yd = stats.yearly[y];
-                  return (
-                    <div
-                      key={y}
-                      className="bg-white border border-gray-200 rounded-xl shadow-sm p-4"
-                    >
-                      <p className="text-xs text-gray-400 mb-1">{y} год</p>
-                      {yd && yd.averageCheck !== null ? (
-                        <>
-                          <p className="text-2xl font-bold text-polair-dark">
-                            {yd.averageCheck.toLocaleString("ru-RU", {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })}{" "}
-                            ₽
-                          </p>
-                          <p className="text-[11px] text-gray-400 mt-2">
-                            По {yd.approvedCount} утверждённым заявкам на сумму{" "}
-                            {yd.approvedSum.toLocaleString("ru-RU", {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })}{" "}
-                            ₽
-                          </p>
-                        </>
-                      ) : (
-                        <p className="text-sm text-gray-400 italic">
-                          Нет утверждённых заявок за {y} год
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+          {stats?.yearlySummary?.length > 0 && (
+            <div className="mt-8">
+              <YearColumns years={stats.yearlySummary} executor={executor} />
             </div>
           )}
 
-          {/* Топ исполнителей — колонки по годам */}
-          {stats?.yearly && (
-            <div className="mt-6">
-              <h3 className="font-semibold text-gray-800 mb-1">Топ исполнителей по годам</h3>
-              <p className="text-xs text-gray-400 mb-4">
-                По количеству Всего заявок за каждый год
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {YEAR_BUTTONS.map((y) => {
-                  const list = stats.yearly[y]?.topExecutors || [];
-                  return (
-                    <div
-                      key={y}
-                      className="bg-white border border-gray-200 rounded-xl shadow-sm p-5"
-                    >
-                      <h4 className="font-semibold text-gray-800 text-sm mb-4">{y} год</h4>
-                      {list.length > 0 ? (
-                        <div className="flex flex-col gap-2">
-                          {list.map((e, i) => (
-                            <div key={e.executor + i} className="flex items-center gap-3">
-                              <span className="text-xs text-gray-400 w-5 flex-shrink-0 text-right">
-                                {i + 1}
-                              </span>
-                              <span
-                                className="text-sm text-gray-700 flex-1 min-w-0 truncate"
-                                title={e.executor}
-                              >
-                                {e.executor}
-                              </span>
-                              <span className="text-sm font-semibold text-polair-dark flex-shrink-0">
-                                {e.count}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-sm text-gray-400 italic">Нет данных за {y} год</p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+          {stats?.costBreakdownByYear?.years?.length > 0 && (
+            <div className="mt-8">
+              <CostBreakdownByYear data={stats.costBreakdownByYear} executor={executor} />
             </div>
           )}
-
-          {/* Разбивка стоимости — отдельная таблица за каждый год */}
-          {stats?.yearly &&
-            YEAR_BUTTONS.map((y) =>
-              stats.yearly[y]?.costBreakdown?.months?.length > 0 ? (
-                <div className="mt-6" key={y}>
-                  <CostBreakdown
-                    data={stats.yearly[y].costBreakdown}
-                    executor={executor}
-                    title={`Разбивка стоимости по месяцам — ${y} год`}
-                  />
-                </div>
-              ) : null
-            )}
 
           {stats && (
             <div className="text-xs text-gray-400 mt-4">
@@ -604,7 +568,7 @@ function MonthlyAverageCheck({ data, executor }) {
     <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-4">
       <h3 className="font-semibold text-gray-800 text-sm mb-1">Средний чек по месяцам</h3>
       <p className="text-[11px] text-gray-400 mb-3">
-        Утверждённые заявки, месяц — по дате принятия. Не зависит от выбранного периода
+        Утверждённые заявки, месяц — по дате принятия. За выбранный период (все данные, если период не выбран)
         {executor ? ` · ${executor}` : ""}
       </p>
 
@@ -657,8 +621,8 @@ function fmtKm(n) {
 // parts / transport) with total mileage. Same population as the average
 // check: approved tickets, month = month of "Дата принятия заявки". The
 // "Общая стоимость" column equals the monthly sum behind the average check.
-function CostBreakdown({ data, executor, title = "Разбивка стоимости по месяцам" }) {
-  const { months, total, hasOther, undatedCount } = data;
+function CostBreakdown({ year, data }) {
+  const { months, total, hasOther } = data;
 
   const columns = [
     { key: "work", label: "Стоимость работ" },
@@ -672,12 +636,7 @@ function CostBreakdown({ data, executor, title = "Разбивка стоимо�
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-5">
-      <h3 className="font-semibold text-gray-800 mb-1">{title}</h3>
-      <p className="text-xs text-gray-400 mb-4">
-        Утверждённые заявки, месяц — по дате принятия. Не зависит от выбранного периода
-        {executor ? ` · ${executor}` : ""}. «Общая стоимость» равна сумме заявок за месяц,
-        на которой строится средний чек. Пробег — километры по строкам «Тран. расходы».
-      </p>
+      <h4 className="font-semibold text-gray-800 mb-3">{year} год</h4>
 
       <div className="overflow-x-auto -mx-5 px-5">
         <table className="w-full text-xs min-w-[760px]">
@@ -730,10 +689,96 @@ function CostBreakdown({ data, executor, title = "Разбивка стоимо�
           )}
         </table>
       </div>
+    </div>
+  );
+}
 
-      {undatedCount > 0 && (
+// Side-by-side columns, one per year in the selected period: the average
+// check for that year (approved tickets only — the same number as in the
+// "Средний чек" box) and the top executors by number of tickets that year.
+function YearColumns({ years, executor }) {
+  return (
+    <div>
+      <h3 className="font-semibold text-gray-800 mb-1">Средний чек и топ исполнителей по годам</h3>
+      <p className="text-xs text-gray-400 mb-4">
+        Год — по дате принятия заявки, показаны годы выбранного периода. Средний чек — по
+        утверждённым заявкам{executor ? ` исполнителя ${executor}` : ""}; топ исполнителей —
+        по количеству заявок любого статуса.
+      </p>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {years.map((y) => (
+          <YearCard key={y.year} data={y} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function YearCard({ data }) {
+  const { year, averageCheck, approvedCount, approvedSum, topExecutors } = data;
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-5 flex flex-col min-w-0">
+      <h4 className="text-lg font-bold text-polair-dark">{year}</h4>
+
+      <p className="text-xs text-gray-400 mt-3">Средний чек</p>
+      {averageCheck !== null ? (
+        <>
+          <p className="text-2xl font-bold text-polair-dark">{fmtMoney(averageCheck)} ₽</p>
+          <p className="text-[11px] text-gray-400 mt-1">
+            По {approvedCount} утверждённым заявкам на сумму {fmtMoney(approvedSum)} ₽
+          </p>
+        </>
+      ) : (
+        <p className="text-sm text-gray-400 italic mt-1">Нет утверждённых заявок</p>
+      )}
+
+      <div className="border-t border-gray-100 mt-4 pt-4">
+        <p className="text-xs text-gray-400 mb-2">Топ исполнителей</p>
+        {topExecutors.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            {topExecutors.map((e, i) => (
+              <div key={e.executor + i} className="flex items-center gap-3">
+                <span className="text-xs text-gray-400 w-5 flex-shrink-0 text-right">{i + 1}</span>
+                <span className="text-sm text-gray-700 flex-1 min-w-0 truncate" title={e.executor}>
+                  {e.executor}
+                </span>
+                <span className="text-sm font-semibold text-polair-dark flex-shrink-0">{e.count}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-gray-400 italic">Нет данных</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// One cost-breakdown table per year in the selected period. Same population
+// as the average check, so each table's "Общая стоимость" is the sum behind
+// that year's average check.
+function CostBreakdownByYear({ data, executor }) {
+  return (
+    <div>
+      <h3 className="font-semibold text-gray-800 mb-1">Разбивка стоимости по месяцам</h3>
+      <p className="text-xs text-gray-400 mb-4">
+        Утверждённые заявки, месяц — по дате принятия, отдельная таблица на каждый год
+        выбранного периода{executor ? ` · ${executor}` : ""}. «Общая стоимость» равна сумме
+        заявок за месяц, на которой строится средний чек. Пробег — километры по строкам
+        «Тран. расходы».
+      </p>
+      <div className="flex flex-col gap-6">
+        {data.years.map((y) => (
+          <CostBreakdown
+            key={y.year}
+            year={y.year}
+            data={{ months: y.months, total: y.total, hasOther: data.hasOther }}
+          />
+        ))}
+      </div>
+      {data.undatedCount > 0 && (
         <p className="text-[11px] text-amber-700 mt-3">
-          Не вошли в таблицу: {undatedCount} утверждённых заявок без даты принятия
+          Не вошли в таблицы: {data.undatedCount} утверждённых заявок без даты принятия
         </p>
       )}
     </div>

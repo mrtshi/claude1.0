@@ -7,6 +7,7 @@ import {
   getExecutorDurationRanking,
   getTopLongestTickets,
   filterByDateRange,
+  keepApprovedTicketRows,
 } from "../../../lib/dataUtils";
 
 const TOP_LONGEST_LIMIT = 10;
@@ -27,9 +28,14 @@ export default async function handler(req, res) {
     effectiveRows = filterByDateRange(rows, start, end);
   }
 
-  const durationStats = getRepairDurationStats(effectiveRows, executor || null);
-  const executorRanking = getExecutorDurationRanking(effectiveRows).slice(0, TOP_EXECUTORS_LIMIT);
-  const topLongest = getTopLongestTickets(effectiveRows, TOP_LONGEST_LIMIT, executor || null);
+  // Repair durations are calculated only for approved tickets ("Утвержден"),
+  // so the numbers line up with the "Обзор" tab: with the same period and
+  // executor, the distribution adds up to the approved-ticket count there.
+  const approvedRows = keepApprovedTicketRows(effectiveRows);
+
+  const durationStats = getRepairDurationStats(approvedRows, executor || null);
+  const executorRanking = getExecutorDurationRanking(approvedRows).slice(0, TOP_EXECUTORS_LIMIT);
+  const topLongest = getTopLongestTickets(approvedRows, TOP_LONGEST_LIMIT, executor || null);
   const executors = getExecutorList(rows);
 
   // When drilling into a specific executor from the ranking table, also
@@ -38,7 +44,7 @@ export default async function handler(req, res) {
   // executor's average.
   let drillExecutorTickets = null;
   if (drillExecutor) {
-    drillExecutorTickets = getTopLongestTickets(effectiveRows, 1000, drillExecutor);
+    drillExecutorTickets = getTopLongestTickets(approvedRows, 1000, drillExecutor);
   }
 
   return res.status(200).json({
