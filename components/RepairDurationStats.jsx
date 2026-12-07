@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { formatPercent } from "../lib/format";
 
 const SEVERITY_STYLES = {
   green: "bg-green-100 text-green-800",
@@ -188,7 +189,12 @@ export default function RepairDurationStats() {
               </p>
             ) : (
               <div className="flex flex-col gap-2">
-                <p className="text-xs text-gray-500 mb-1">Распределение по срокам</p>
+                <p className="text-xs text-gray-500">Распределение по срокам</p>
+                <p className="text-[11px] text-gray-400 mb-1">
+                  Процент — доля от всех заявок за выбранный период (всего {data.totalTickets}, как
+                  «Всего заявок» на вкладке «Обзор и исполнители»). Здесь считаются только
+                  утверждённые заявки, поэтому в сумме меньше 100 %.
+                </p>
                 {stats.distribution.map((d) => (
                   <div key={d.label} className="flex items-center gap-3">
                     <span className="text-xs text-gray-600 w-28 flex-shrink-0">{d.label}</span>
@@ -202,8 +208,11 @@ export default function RepairDurationStats() {
                         }}
                       />
                     </div>
-                    <span className="text-xs font-semibold text-gray-700 w-10 text-right flex-shrink-0">
+                    <span className="text-xs font-semibold text-gray-700 w-12 text-right flex-shrink-0">
                       {d.count}
+                    </span>
+                    <span className="text-xs text-gray-500 w-14 text-right flex-shrink-0">
+                      {formatPercent(d.count, data.totalTickets)}
                     </span>
                   </div>
                 ))}

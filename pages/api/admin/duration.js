@@ -6,6 +6,7 @@ import {
   getRepairDurationStats,
   getExecutorDurationRanking,
   getTopLongestTickets,
+  getExecutorStats,
   filterByDateRange,
   keepApprovedTicketRows,
 } from "../../../lib/dataUtils";
@@ -38,6 +39,11 @@ export default async function handler(req, res) {
   const topLongest = getTopLongestTickets(approvedRows, TOP_LONGEST_LIMIT, executor || null);
   const executors = getExecutorList(rows);
 
+  // "Всего заявок" for the same period and executor — computed by the very
+  // same function the "Обзор и исполнители" tab uses for its "Всего заявок"
+  // (all statuses). The distribution percentages are shares of this number.
+  const totalTickets = getExecutorStats(effectiveRows, executor || null).totalTickets;
+
   // When drilling into a specific executor from the ranking table, also
   // return their full list of tickets sorted by longest duration first,
   // so the admin can see exactly which jobs are dragging down that
@@ -50,6 +56,7 @@ export default async function handler(req, res) {
   return res.status(200).json({
     executors,
     durationStats,
+    totalTickets,
     executorRanking,
     topLongest,
     drillExecutorTickets,
