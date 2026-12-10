@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { formatPercent } from "../lib/format";
+import { percentShares } from "../lib/format";
 
 const SEVERITY_STYLES = {
   green: "bg-green-100 text-green-800",
@@ -86,6 +86,9 @@ export default function RepairDurationStats() {
   }
 
   const stats = data?.durationStats;
+  // Shares of the approved tickets in each bucket; shown with one decimal and
+  // adjusted so that they add up to exactly 100%.
+  const shares = stats ? percentShares(stats.distribution.map((d) => d.count)) : [];
   const maxDistribution = stats?.distribution?.reduce(
     (max, d) => Math.max(max, d.count),
     0
@@ -189,15 +192,15 @@ export default function RepairDurationStats() {
               </p>
             ) : (
               <div className="flex flex-col gap-2">
-                <p className="text-xs text-gray-500">Распределение по срокам</p>
+                <p className="text-xs text-gray-500">Распределение по срокам, рабочие дни</p>
                 <p className="text-[11px] text-gray-400 mb-1">
-                  Процент — доля от всех заявок за выбранный период (всего {data.totalTickets}, как
-                  «Всего заявок» на вкладке «Обзор и исполнители»). Здесь считаются только
-                  утверждённые заявки, поэтому в сумме меньше 100 %.
+                  Только утверждённые заявки. Рабочие дни — с понедельника по пятницу, праздники не
+                  исключаются; выполнение в день принятия — 0. Процент — доля от утверждённых
+                  заявок со сроком, в сумме 100 %.
                 </p>
-                {stats.distribution.map((d) => (
+                {stats.distribution.map((d, i) => (
                   <div key={d.label} className="flex items-center gap-3">
-                    <span className="text-xs text-gray-600 w-28 flex-shrink-0">{d.label}</span>
+                    <span className="text-xs text-gray-600 w-44 flex-shrink-0">{d.label}</span>
                     <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden min-w-0">
                       <div
                         className="bg-polair-blue h-full rounded-full transition-all"
@@ -212,10 +215,21 @@ export default function RepairDurationStats() {
                       {d.count}
                     </span>
                     <span className="text-xs text-gray-500 w-14 text-right flex-shrink-0">
-                      {formatPercent(d.count, data.totalTickets)}
+                      {shares[i]}
                     </span>
                   </div>
                 ))}
+                <div className="flex items-center gap-3 border-t border-gray-200 pt-2 mt-1">
+                  <span className="text-xs font-medium text-gray-700 flex-1">
+                    Итого (утверждённые заявки)
+                  </span>
+                  <span className="text-xs font-semibold text-gray-800 w-12 text-right flex-shrink-0">
+                    {stats.ticketsWithDuration}
+                  </span>
+                  <span className="text-xs font-semibold text-gray-800 w-14 text-right flex-shrink-0">
+                    100%
+                  </span>
+                </div>
               </div>
             )}
           </>
