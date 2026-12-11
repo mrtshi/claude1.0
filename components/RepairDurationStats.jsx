@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { percentShares } from "../lib/format";
 
+const YEAR_BUTTONS = [2024, 2025, 2026];
+
 const SEVERITY_STYLES = {
   green: "bg-green-100 text-green-800",
   yellow: "bg-yellow-100 text-yellow-800",
@@ -94,6 +96,19 @@ export default function RepairDurationStats() {
     0
   );
 
+  // Быстрый выбор полного года — повторное нажатие снимает фильтр.
+  function selectYear(year) {
+    const from = `${year}-01-01`;
+    const to = `${year}-12-31`;
+    if (startDate === from && endDate === to) {
+      setStartDate("");
+      setEndDate("");
+    } else {
+      setStartDate(from);
+      setEndDate(to);
+    }
+  }
+
   function clearDates() {
     setStartDate("");
     setEndDate("");
@@ -123,6 +138,26 @@ export default function RepairDurationStats() {
               </option>
             ))}
           </select>
+          <div className="flex items-center gap-1.5" role="group" aria-label="Быстрый выбор года">
+            {YEAR_BUTTONS.map((y) => {
+              const active = startDate === `${y}-01-01` && endDate === `${y}-12-31`;
+              return (
+                <button
+                  key={y}
+                  type="button"
+                  onClick={() => selectYear(y)}
+                  aria-pressed={active}
+                  className={`px-3 py-2 text-sm font-medium border rounded-md transition-colors ${
+                    active
+                      ? "bg-polair-blue text-white border-polair-blue"
+                      : "bg-white text-gray-700 border-gray-300 hover:bg-polair-light"
+                  }`}
+                >
+                  {y}
+                </button>
+              );
+            })}
+          </div>
           <div className="flex items-center gap-2">
             <input
               type="date"
