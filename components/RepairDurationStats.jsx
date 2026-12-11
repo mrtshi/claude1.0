@@ -35,6 +35,8 @@ export default function RepairDurationStats() {
   const [drillLoading, setDrillLoading] = useState(false);
   const [drillTickets, setDrillTickets] = useState(null);
   const [showInvalidList, setShowInvalidList] = useState(false);
+  const [includePartsStorage, setIncludePartsStorage] = useState(true);
+  const [includeLongDistance, setIncludeLongDistance] = useState(true);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -88,6 +90,31 @@ export default function RepairDurationStats() {
   }
 
   const stats = data?.durationStats;
+  const reasonAnalysis = data?.reasonAnalysis;
+  const filteredReasonDistribution = reasonAnalysis?.distribution?.map((bucket) => ({
+    label: bucket.label,
+    count:
+      bucket.none +
+      (includePartsStorage ? bucket.partsOnly : 0) +
+      (includeLongDistance ? bucket.distanceOnly : 0) +
+      (includePartsStorage && includeLongDistance ? bucket.both : 0),
+  })) || [];
+  const filteredReasonTotal = filteredReasonDistribution.reduce((sum, bucket) => sum + bucket.count, 0);
+  const filteredReasonShares = percentShares(filteredReasonDistribution.map((bucket) => bucket.count));
+  const reasonCategoryTotals = reasonAnalysis
+    ? reasonAnalysis.distribution.reduce(
+        (totals, bucket) => ({
+          none: totals.none + bucket.none,
+          partsOnly: totals.partsOnly + bucket.partsOnly,
+          distanceOnly: totals.distanceOnly + bucket.distanceOnly,
+          both: totals.both + bucket.both,
+        }),
+        { none: 0, partsOnly: 0, distanceOnly: 0, both: 0 }
+      )
+    : { none: 0, partsOnly: 0, distanceOnly: 0, both: 0 };
+  const excludedReasonCount = reasonAnalysis
+    ? reasonAnalysis.ticketCount - filteredReasonTotal
+    : 0;
   // Shares of the approved tickets in each bucket; shown with one decimal and
   // adjusted so that they add up to exactly 100%.
   const shares = stats ? percentShares(stats.distribution.map((d) => d.count)) : [];
@@ -270,6 +297,110 @@ export default function RepairDurationStats() {
           </>
         )}
       </div>
+
+      {reasonAnalysis && (
+        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-5">
+          <h3 className="font-semibold text-gray-800 mb-1">Причины увеличения сроков ремонта</h3>
+          <p className="text-xs text-gray-500 mb-4">
+            Дополнительный анализ утверждённых заявок с известным сроком. Основное распределение
+            выше не изменяется. Заявка учитывается один раз, даже если у неё несколько строк расходов.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <div className="rounded-lg bg-gray-50 p-3">
+              <p className="text-xs text-gray-500 mb-1">Ожидание запчастей</p>
+              <p className="text-xl font-semibold text-gray-800">{reasonAnalysis.partsCount.toLocaleString("ru-RU")}</p>
+              <p className="text-[11px] text-gray-400">Строка 18: «Запчасть с отв. хран.»</p>
+            </div>
+            <div className="rounded-lg bg-gray-50 p-3">
+              <p className="text-xs text-gray-500 mb-1">Пробег более 50 км</p>
+              <p className="text-xl font-semibold text-gray-800">{reasonAnalysis.distanceCount.toLocaleString("ru-RU")}</p>
+              <p className="text-[11px] text-gray-400">Строка 18: «Тран. расходы», значение из строки 20</p>
+            </div>
+            <div className="rounded-lg bg-gray-50 p-3">
+              <p className="text-xs text-gray-500 mb-1">Обе причины одновременно</p>
+              <p className="text-xl font-semibold text-gray-800">{reasonAnalysis.bothCount.toLocaleString("ru-RU")}</p>
+              <p className="text-[11px] text-gray-400">В общей статистике считаются один раз</p>
+            </div>
+          </div>
+
+          <div className="border border-gray-200 rounded-lg p-3 mb-4">
+            <p className="text-sm font-medium text-gray-700 mb-3">Учитывать в пересчитанной статистике</p>
+            <div className="flex flex-col gap-3">
+              <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={includePartsStorage}
+                  onChange={(e) => setIncludePartsStorage(e.target.checked)}
+                  className="mt-0.5 rounded border-gray-300 text-polair-blue focus:ring-polair-blue"
+                />
+                <span>Заявки с запчастями с ответственного хранения</span>
+              </label>
+              <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={includeLongDistance}
+                  onChange={(e) => setIncludeLongDistance(e.target.checked)}
+                  className="mt-0.5 rounded border-gray-300 text-polair-blue focus:ring-polair-blue"
+                />
+                <span>Заявки с пробегом более 50 км</span>
+              </label>
+            </div>
+            <p className="text-[11px] text-gray-400 mt-3">
+              Снятие галочки исключает соответствующие заявки из пересчитанной статистики. Если у заявки обе причины,
+              она исключается при снятии любой из двух галочек. «Без причин» означает, что в данных не найдены
+              именно эти две отметки; другие причины задержки здесь не проверяются.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-4 text-xs mb-3">
+            <span className="text-gray-600">В расчёте: <strong className="text-gray-800">{filteredReasonTotal.toLocaleString("ru-RU")}</strong></span>
+            <span className="text-gray-600">Исключено: <strong className="text-gray-800">{excludedReasonCount.toLocaleString("ru-RU")}</strong></span>
+            <span className="text-gray-600">Исходно: <strong className="text-gray-800">{reasonAnalysis.ticketCount.toLocaleString("ru-RU")}</strong></span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs min-w-[760px]">
+              <thead>
+                <tr className="text-left text-gray-500 border-b border-gray-200">
+                  <th className="py-2 pr-3 font-medium">Срок, рабочие дни</th>
+                  <th className="py-2 px-2 text-right font-medium">Без причин</th>
+                  <th className="py-2 px-2 text-right font-medium">Только запчасти</th>
+                  <th className="py-2 px-2 text-right font-medium">Только пробег</th>
+                  <th className="py-2 px-2 text-right font-medium">Обе причины</th>
+                  <th className="py-2 px-2 text-right font-medium">В расчёте</th>
+                  <th className="py-2 pl-2 text-right font-medium">Доля</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reasonAnalysis.distribution.map((bucket, index) => (
+                  <tr key={bucket.label} className="border-b border-gray-100">
+                    <td className="py-2 pr-3 text-gray-700 whitespace-nowrap">{bucket.label}</td>
+                    <td className="py-2 px-2 text-right text-gray-600">{bucket.none.toLocaleString("ru-RU")}</td>
+                    <td className="py-2 px-2 text-right text-gray-600">{bucket.partsOnly.toLocaleString("ru-RU")}</td>
+                    <td className="py-2 px-2 text-right text-gray-600">{bucket.distanceOnly.toLocaleString("ru-RU")}</td>
+                    <td className="py-2 px-2 text-right text-gray-600">{bucket.both.toLocaleString("ru-RU")}</td>
+                    <td className="py-2 px-2 text-right font-semibold text-gray-800">{filteredReasonDistribution[index].count.toLocaleString("ru-RU")}</td>
+                    <td className="py-2 pl-2 text-right text-gray-600">{filteredReasonShares[index]}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <td className="py-2 pr-3 font-semibold text-gray-800">Итого</td>
+                  <td className="py-2 px-2 text-right font-semibold text-gray-800">{reasonCategoryTotals.none.toLocaleString("ru-RU")}</td>
+                  <td className="py-2 px-2 text-right font-semibold text-gray-800">{reasonCategoryTotals.partsOnly.toLocaleString("ru-RU")}</td>
+                  <td className="py-2 px-2 text-right font-semibold text-gray-800">{reasonCategoryTotals.distanceOnly.toLocaleString("ru-RU")}</td>
+                  <td className="py-2 px-2 text-right font-semibold text-gray-800">{reasonCategoryTotals.both.toLocaleString("ru-RU")}</td>
+                  <td className="py-2 px-2 text-right font-semibold text-gray-800">{filteredReasonTotal.toLocaleString("ru-RU")}</td>
+                  <td className="py-2 pl-2 text-right font-semibold text-gray-800">{filteredReasonTotal ? "100%" : "—"}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {filteredReasonTotal === 0 && (
+            <p className="text-xs text-gray-400 mt-3">После исключения выбранных категорий заявок для расчёта не осталось.</p>
+          )}
+        </div>
+      )}
 
       {data?.topLongest && data.topLongest.length > 0 && (
         <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-5">

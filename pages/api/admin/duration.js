@@ -4,6 +4,7 @@ import {
   getAllRows,
   getExecutorList,
   getRepairDurationStats,
+  getRepairReasonStats,
   getExecutorDurationRanking,
   getTopLongestTickets,
   filterByDateRange,
@@ -34,6 +35,7 @@ export default async function handler(req, res) {
   const approvedRows = keepApprovedTicketRows(effectiveRows);
 
   const durationStats = getRepairDurationStats(approvedRows, executor || null);
+  const reasonAnalysis = getRepairReasonStats(approvedRows, executor || null);
   const executorRanking = getExecutorDurationRanking(approvedRows).slice(0, TOP_EXECUTORS_LIMIT);
   const topLongest = getTopLongestTickets(approvedRows, TOP_LONGEST_LIMIT, executor || null);
   const executors = getExecutorList(rows);
@@ -50,6 +52,7 @@ export default async function handler(req, res) {
   return res.status(200).json({
     executors,
     durationStats,
+    reasonAnalysis,
     executorRanking,
     topLongest,
     drillExecutorTickets,
