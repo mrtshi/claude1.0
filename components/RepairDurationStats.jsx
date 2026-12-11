@@ -18,17 +18,17 @@ const SEVERITY_TEXT_COLOR = {
 function HelpTip({ text }) {
   return (
     <span className="relative inline-flex items-center ml-1 align-middle group">
-      <button
-        type="button"
+      <span
         aria-label={text}
         title={text}
-        className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-[10px] leading-none font-semibold text-gray-500 hover:text-polair-blue hover:border-polair-blue focus:outline-none focus:ring-2 focus:ring-polair-blue"
+        className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-[10px] leading-none font-semibold text-gray-500 cursor-help select-none"
+        aria-hidden="false"
       >
         !
-      </button>
+      </span>
       <span
         role="tooltip"
-        className="pointer-events-none absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block group-focus-within:block w-64 rounded-md bg-gray-800 px-3 py-2 text-left text-[11px] leading-relaxed font-normal text-white shadow-lg"
+        className="pointer-events-none absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-64 rounded-md bg-gray-800 px-3 py-2 text-left text-[11px] leading-relaxed font-normal text-white shadow-lg"
       >
         {text}
       </span>
@@ -326,24 +326,6 @@ export default function RepairDurationStats() {
             Дополнительный анализ утверждённых заявок с известным сроком. Основное распределение
             выше не изменяется. Заявка учитывается один раз, даже если у неё несколько строк расходов.
           </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-            <div className="rounded-lg bg-gray-50 p-3">
-              <p className="text-xs text-gray-500 mb-1">Ожидание запчастей</p>
-              <p className="text-xl font-semibold text-gray-800">{reasonAnalysis.partsCount.toLocaleString("ru-RU")}</p>
-              <p className="text-[11px] text-gray-400">Строка 18: «Запчасть с отв. хран.»</p>
-            </div>
-            <div className="rounded-lg bg-gray-50 p-3">
-              <p className="text-xs text-gray-500 mb-1">Пробег более 50 км</p>
-              <p className="text-xl font-semibold text-gray-800">{reasonAnalysis.distanceCount.toLocaleString("ru-RU")}</p>
-              <p className="text-[11px] text-gray-400">Строка 18: «Тран. расходы», значение из строки 20</p>
-            </div>
-            <div className="rounded-lg bg-gray-50 p-3">
-              <p className="text-xs text-gray-500 mb-1">Обе причины одновременно <HelpTip text="Одна и та же заявка имеет оба признака: в строках расходов указано ожидание запчастей с ответственного хранения и обнаружен пробег более 50 км по транспортным расходам. В общем количестве заявок она учитывается только один раз." /></p>
-              <p className="text-xl font-semibold text-gray-800">{reasonAnalysis.bothCount.toLocaleString("ru-RU")}</p>
-              <p className="text-[11px] text-gray-400">В общей статистике считаются один раз</p>
-            </div>
-          </div>
 
           <div className="border border-gray-200 rounded-lg p-3 mb-4">
             <p className="text-sm font-medium text-gray-700 mb-3">Учитывать в пересчитанной статистике</p>
