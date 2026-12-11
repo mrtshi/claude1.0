@@ -15,6 +15,27 @@ const SEVERITY_TEXT_COLOR = {
   red: "text-red-700",
 };
 
+function HelpTip({ text }) {
+  return (
+    <span className="relative inline-flex items-center ml-1 align-middle group">
+      <button
+        type="button"
+        aria-label={text}
+        title={text}
+        className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-[10px] leading-none font-semibold text-gray-500 hover:text-polair-blue hover:border-polair-blue focus:outline-none focus:ring-2 focus:ring-polair-blue"
+      >
+        !
+      </button>
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block group-focus-within:block w-64 rounded-md bg-gray-800 px-3 py-2 text-left text-[11px] leading-relaxed font-normal text-white shadow-lg"
+      >
+        {text}
+      </span>
+    </span>
+  );
+}
+
 function SeverityBadge({ days, severity }) {
   if (days === null || days === undefined) return <span className="text-gray-400">—</span>;
   return (
@@ -318,7 +339,7 @@ export default function RepairDurationStats() {
               <p className="text-[11px] text-gray-400">Строка 18: «Тран. расходы», значение из строки 20</p>
             </div>
             <div className="rounded-lg bg-gray-50 p-3">
-              <p className="text-xs text-gray-500 mb-1">Обе причины одновременно</p>
+              <p className="text-xs text-gray-500 mb-1">Обе причины одновременно <HelpTip text="Одна и та же заявка имеет оба признака: в строках расходов указано ожидание запчастей с ответственного хранения и обнаружен пробег более 50 км по транспортным расходам. В общем количестве заявок она учитывается только один раз." /></p>
               <p className="text-xl font-semibold text-gray-800">{reasonAnalysis.bothCount.toLocaleString("ru-RU")}</p>
               <p className="text-[11px] text-gray-400">В общей статистике считаются один раз</p>
             </div>
@@ -348,8 +369,9 @@ export default function RepairDurationStats() {
             </div>
             <p className="text-[11px] text-gray-400 mt-3">
               Снятие галочки исключает соответствующие заявки из пересчитанной статистики. Если у заявки обе причины,
-              она исключается при снятии любой из двух галочек. «Без причин» означает, что в данных не найдены
-              именно эти две отметки; другие причины задержки здесь не проверяются.
+              она исключается при снятии любой из двух галочек. «Без выявленных факторов» означает, что у заявки
+              не обнаружены ни ожидание запчастей с ответственного хранения, ни пробег более 50 км. Другие возможные
+              причины увеличения срока этим анализом не проверяются.
             </p>
           </div>
 
@@ -364,11 +386,21 @@ export default function RepairDurationStats() {
               <thead>
                 <tr className="text-left text-gray-500 border-b border-gray-200">
                   <th className="py-2 pr-3 font-medium">Срок, рабочие дни</th>
-                  <th className="py-2 px-2 text-right font-medium">Без причин</th>
-                  <th className="py-2 px-2 text-right font-medium">Только запчасти</th>
-                  <th className="py-2 px-2 text-right font-medium">Только пробег</th>
-                  <th className="py-2 px-2 text-right font-medium">Обе причины</th>
-                  <th className="py-2 px-2 text-right font-medium">В расчёте</th>
+                  <th className="py-2 px-2 text-right font-medium whitespace-nowrap">
+                    Без выявленных факторов <HelpTip text="Заявки, в которых не обнаружены два проверяемых признака: ожидание запчастей с ответственного хранения и пробег более 50 км. Это не означает, что у заявки не было других причин задержки." />
+                  </th>
+                  <th className="py-2 px-2 text-right font-medium whitespace-nowrap">
+                    Только запчасти <HelpTip text="У заявки обнаружено ожидание запчастей с ответственного хранения, но не обнаружен пробег более 50 км." />
+                  </th>
+                  <th className="py-2 px-2 text-right font-medium whitespace-nowrap">
+                    Только пробег <HelpTip text="У заявки обнаружен пробег более 50 км по строкам транспортных расходов, но не обнаружено ожидание запчастей с ответственного хранения." />
+                  </th>
+                  <th className="py-2 px-2 text-right font-medium whitespace-nowrap">
+                    Обе причины <HelpTip text="Одна заявка одновременно попала в обе категории: ожидание запчастей с ответственного хранения и пробег более 50 км. При подсчёте общего количества заявок она учитывается один раз." />
+                  </th>
+                  <th className="py-2 px-2 text-right font-medium whitespace-nowrap">
+                    В расчёте <HelpTip text="Количество заявок, оставшихся в статистике с учётом выбранных выше галочек. Доля рассчитывается от этого количества." />
+                  </th>
                   <th className="py-2 pl-2 text-right font-medium">Доля</th>
                 </tr>
               </thead>
