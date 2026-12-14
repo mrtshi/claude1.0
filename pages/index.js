@@ -65,7 +65,7 @@ export default function Home() {
       </Head>
       <Header />
 
-      <main className="home-page max-w-2xl mx-auto px-4 py-10 sm:py-16">
+      <main className="max-w-2xl mx-auto px-4 py-10 sm:py-16">
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 text-center mb-8">
           Отслеживание заявок на ремонт оборудования
         </h1>

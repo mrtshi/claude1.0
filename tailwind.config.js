@@ -8,9 +8,9 @@ module.exports = {
     extend: {
       colors: {
         polair: {
-          blue: "#287d70",
-          dark: "#174f47",
-          light: "#e8f1ec",
+          blue: "#0b5ed7",
+          dark: "#0a3d7a",
+          light: "#e8f1fd",
         },
       },
     },
