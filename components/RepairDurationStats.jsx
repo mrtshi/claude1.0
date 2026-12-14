@@ -19,16 +19,14 @@ function HelpTip({ text }) {
   return (
     <span className="relative inline-flex items-center ml-1 align-middle group">
       <span
-        aria-label={text}
-        title={text}
-        className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-[10px] leading-none font-semibold text-gray-500 cursor-help select-none"
-        aria-hidden="false"
+        className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-gray-400 text-[10px] leading-none font-semibold text-gray-500 select-none pointer-events-none"
+        aria-hidden="true"
       >
         !
       </span>
       <span
         role="tooltip"
-        className="pointer-events-none absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-64 rounded-md bg-gray-800 px-3 py-2 text-left text-[11px] leading-relaxed font-normal text-white shadow-lg"
+        className="pointer-events-none invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 max-w-[calc(100vw-2rem)] rounded-md bg-gray-800 px-3 py-2 text-left text-[11px] leading-relaxed font-normal text-white shadow-lg"
       >
         {text}
       </span>
@@ -363,49 +361,49 @@ export default function RepairDurationStats() {
             <span className="text-gray-600">Исходно: <strong className="text-gray-800">{reasonAnalysis.ticketCount.toLocaleString("ru-RU")}</strong></span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs min-w-[760px]">
+          <div className="w-full max-w-full overflow-visible">
+            <table className="w-full table-fixed text-[11px] sm:text-xs">
               <thead>
                 <tr className="text-left text-gray-500 border-b border-gray-200">
-                  <th className="py-2 pr-3 font-medium">Срок, рабочие дни</th>
-                  <th className="py-2 px-2 text-right font-medium whitespace-nowrap">
+                  <th className="w-[22%] py-2 pr-2 font-medium whitespace-normal">Срок, рабочие дни</th>
+                  <th className="py-2 px-1 sm:px-2 text-right font-medium whitespace-normal break-words">
                     Без выявленных факторов <HelpTip text="Заявки, в которых не обнаружены два проверяемых признака: ожидание запчастей с ответственного хранения и пробег более 50 км. Это не означает, что у заявки не было других причин задержки." />
                   </th>
-                  <th className="py-2 px-2 text-right font-medium whitespace-nowrap">
+                  <th className="py-2 px-1 sm:px-2 text-right font-medium whitespace-normal break-words">
                     Только запчасти <HelpTip text="У заявки обнаружено ожидание запчастей с ответственного хранения, но не обнаружен пробег более 50 км." />
                   </th>
-                  <th className="py-2 px-2 text-right font-medium whitespace-nowrap">
+                  <th className="py-2 px-1 sm:px-2 text-right font-medium whitespace-normal break-words">
                     Только пробег <HelpTip text="У заявки обнаружен пробег более 50 км по строкам транспортных расходов, но не обнаружено ожидание запчастей с ответственного хранения." />
                   </th>
-                  <th className="py-2 px-2 text-right font-medium whitespace-nowrap">
+                  <th className="py-2 px-1 sm:px-2 text-right font-medium whitespace-normal break-words">
                     Обе причины <HelpTip text="Одна заявка одновременно попала в обе категории: ожидание запчастей с ответственного хранения и пробег более 50 км. При подсчёте общего количества заявок она учитывается один раз." />
                   </th>
-                  <th className="py-2 px-2 text-right font-medium whitespace-nowrap">
+                  <th className="py-2 px-1 sm:px-2 text-right font-medium whitespace-normal break-words">
                     В расчёте <HelpTip text="Количество заявок, оставшихся в статистике с учётом выбранных выше галочек. Доля рассчитывается от этого количества." />
                   </th>
-                  <th className="py-2 pl-2 text-right font-medium">Доля</th>
+                  <th className="w-[8%] py-2 pl-1 text-right font-medium whitespace-normal">Доля</th>
                 </tr>
               </thead>
               <tbody>
                 {reasonAnalysis.distribution.map((bucket, index) => (
                   <tr key={bucket.label} className="border-b border-gray-100">
                     <td className="py-2 pr-3 text-gray-700 whitespace-nowrap">{bucket.label}</td>
-                    <td className="py-2 px-2 text-right text-gray-600">{bucket.none.toLocaleString("ru-RU")}</td>
-                    <td className="py-2 px-2 text-right text-gray-600">{bucket.partsOnly.toLocaleString("ru-RU")}</td>
-                    <td className="py-2 px-2 text-right text-gray-600">{bucket.distanceOnly.toLocaleString("ru-RU")}</td>
-                    <td className="py-2 px-2 text-right text-gray-600">{bucket.both.toLocaleString("ru-RU")}</td>
-                    <td className="py-2 px-2 text-right font-semibold text-gray-800">{filteredReasonDistribution[index].count.toLocaleString("ru-RU")}</td>
-                    <td className="py-2 pl-2 text-right text-gray-600">{filteredReasonShares[index]}</td>
+                    <td className="py-2 px-1 sm:px-2 text-right text-gray-600 whitespace-nowrap">{bucket.none.toLocaleString("ru-RU")}</td>
+                    <td className="py-2 px-1 sm:px-2 text-right text-gray-600 whitespace-nowrap">{bucket.partsOnly.toLocaleString("ru-RU")}</td>
+                    <td className="py-2 px-1 sm:px-2 text-right text-gray-600 whitespace-nowrap">{bucket.distanceOnly.toLocaleString("ru-RU")}</td>
+                    <td className="py-2 px-1 sm:px-2 text-right text-gray-600 whitespace-nowrap">{bucket.both.toLocaleString("ru-RU")}</td>
+                    <td className="py-2 px-1 sm:px-2 text-right font-semibold text-gray-800 whitespace-nowrap">{filteredReasonDistribution[index].count.toLocaleString("ru-RU")}</td>
+                    <td className="py-2 pl-1 text-right text-gray-600 whitespace-nowrap">{filteredReasonShares[index]}</td>
                   </tr>
                 ))}
                 <tr>
                   <td className="py-2 pr-3 font-semibold text-gray-800">Итого</td>
-                  <td className="py-2 px-2 text-right font-semibold text-gray-800">{reasonCategoryTotals.none.toLocaleString("ru-RU")}</td>
-                  <td className="py-2 px-2 text-right font-semibold text-gray-800">{reasonCategoryTotals.partsOnly.toLocaleString("ru-RU")}</td>
-                  <td className="py-2 px-2 text-right font-semibold text-gray-800">{reasonCategoryTotals.distanceOnly.toLocaleString("ru-RU")}</td>
-                  <td className="py-2 px-2 text-right font-semibold text-gray-800">{reasonCategoryTotals.both.toLocaleString("ru-RU")}</td>
-                  <td className="py-2 px-2 text-right font-semibold text-gray-800">{filteredReasonTotal.toLocaleString("ru-RU")}</td>
-                  <td className="py-2 pl-2 text-right font-semibold text-gray-800">{filteredReasonTotal ? "100%" : "—"}</td>
+                  <td className="py-2 px-1 sm:px-2 text-right font-semibold text-gray-800 whitespace-nowrap">{reasonCategoryTotals.none.toLocaleString("ru-RU")}</td>
+                  <td className="py-2 px-1 sm:px-2 text-right font-semibold text-gray-800 whitespace-nowrap">{reasonCategoryTotals.partsOnly.toLocaleString("ru-RU")}</td>
+                  <td className="py-2 px-1 sm:px-2 text-right font-semibold text-gray-800 whitespace-nowrap">{reasonCategoryTotals.distanceOnly.toLocaleString("ru-RU")}</td>
+                  <td className="py-2 px-1 sm:px-2 text-right font-semibold text-gray-800 whitespace-nowrap">{reasonCategoryTotals.both.toLocaleString("ru-RU")}</td>
+                  <td className="py-2 px-1 sm:px-2 text-right font-semibold text-gray-800 whitespace-nowrap">{filteredReasonTotal.toLocaleString("ru-RU")}</td>
+                  <td className="py-2 pl-1 text-right font-semibold text-gray-800 whitespace-nowrap">{filteredReasonTotal ? "100%" : "—"}</td>
                 </tr>
               </tbody>
             </table>
