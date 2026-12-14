@@ -2,107 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-  --winter-deep: #101d1b;
-  --winter-green: #19332f;
-  --winter-gold: #c9a66b;
-}
-
 html, body {
   padding: 0;
   margin: 0;
-  min-height: 100%;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background:
-    radial-gradient(ellipse at 50% -18%, rgba(73, 117, 103, .48), transparent 58%),
-    radial-gradient(ellipse at 8% 42%, rgba(37, 76, 67, .28), transparent 38%),
-    linear-gradient(145deg, #1d3933 0%, #142521 48%, #0d1716 100%);
-  background-attachment: fixed;
-  color: #eef4ef;
+  background: #f4f7fb;
 }
 
-* { box-sizing: border-box; }
-
-/* Frosted glass header, matching the dark evergreen reference. */
-header.sticky {
-  background: rgba(13, 27, 25, .78) !important;
-  border-color: rgba(211, 190, 145, .22) !important;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, .18) !important;
-  backdrop-filter: blur(16px);
+* {
+  box-sizing: border-box;
 }
 
-/* Keep content surfaces bright and legible against the winter background. */
-main .bg-white,
-main .bg-white\/40,
-main .bg-white\/50 {
-  box-shadow: 0 14px 36px rgba(0, 0, 0, .18);
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #c9d6e8;
+  border-radius: 4px;
 }
 
-main h1, main h2, main h3 {
-  text-shadow: 0 2px 18px rgba(0, 0, 0, .22);
+/* Ensure chart axis/tick text from recharts is always visible. Some
+   global resets or unexpected cascade interactions can end up with
+   zero opacity/visibility on SVG <text> elements; force it back. */
+.recharts-wrapper text {
+  fill: #4b5563;
+  opacity: 1;
+  visibility: visible;
+}
+.recharts-cartesian-axis-tick text {
+  fill: #4b5563 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
-/* Home page heading and search field. */
-main h1.text-gray-800 { color: #f3eee2 !important; }
-main p.text-gray-500 { color: #d0d9d2 !important; }
-main input[type="text"] {
-  background: rgba(247, 249, 246, .97);
-  border-color: rgba(205, 190, 157, .7);
-  color: #24352f;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
-}
-main input[type="text"]::placeholder { color: #7b8982; }
-main button[type="submit"] {
-  background: linear-gradient(135deg, #c7a36a, #a97b43) !important;
-  color: #17231f !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .2);
-}
-main button[type="submit"]:hover { filter: brightness(1.08); }
 
-.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-.scrollbar-thin::-webkit-scrollbar-thumb { background: #c9d6e8; border-radius: 4px; }
-
-/* Chart labels remain visible on their light chart surfaces. */
-.recharts-wrapper text { fill: #4b5563; opacity: 1; visibility: visible; }
-.recharts-cartesian-axis-tick text { fill: #4b5563 !important; opacity: 1 !important; visibility: visible !important; }
-
-/* Visible, layered snowfall. The glyphs read as snowflakes rather than dots. */
+/* Gentle winter snowfall, kept above the page without blocking interaction. */
 .snowfall-layer {
   position: fixed;
   inset: 0;
   z-index: 40;
   overflow: hidden;
   pointer-events: none;
-  contain: strict;
 }
 .snowflake {
   position: absolute;
-  top: -34px;
+  top: -14px;
   display: block;
-  line-height: 1;
-  color: #fff;
-  font-family: "Segoe UI Symbol", "Apple Symbols", sans-serif;
-  font-weight: 400;
-  text-shadow:
-    0 0 3px rgba(255,255,255,.98),
-    0 0 9px rgba(222,241,255,.88),
-    0 0 18px rgba(185,221,240,.42);
-  filter: blur(var(--snow-blur, 0));
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 5px rgba(255,255,255,.9), 0 0 10px rgba(194,220,245,.45);
   animation-name: snow-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
 }
-.snowflake--soft { text-shadow: 0 0 8px #fff, 0 0 22px rgba(226,244,255,.9); }
 @keyframes snow-fall {
-  0% { transform: translate3d(0, -5vh, 0) rotate(0deg); }
-  50% { transform: translate3d(var(--snow-drift), 52vh, 0) rotate(180deg); }
-  100% { transform: translate3d(0, 108vh, 0) rotate(360deg); }
+  0% { transform: translate3d(0, -3vh, 0); }
+  50% { transform: translate3d(var(--snow-drift), 52vh, 0); }
+  100% { transform: translate3d(0, 108vh, 0); }
 }
 
-/* Subtle snowy edge on white dashboard cards. */
-main .bg-white.border.rounded-xl { position: relative; }
+/* A light, gradually-looking snow cap on the top edge of dashboard panels. */
+main .bg-white.border.rounded-xl {
+  position: relative;
+}
 main .bg-white.border.rounded-xl::before {
   content: "";
   position: absolute;
@@ -116,10 +80,6 @@ main .bg-white.border.rounded-xl::before {
   background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(235,245,252,.82));
   box-shadow: 0 2px 3px rgba(120,150,175,.12);
   opacity: .9;
-}
-
-@media (max-width: 640px) {
-  .snowflake { text-shadow: 0 0 4px #fff, 0 0 12px rgba(222,241,255,.9); }
 }
 @media (prefers-reduced-motion: reduce) {
   .snowflake { animation: none; display: none; }
