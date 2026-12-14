@@ -74,7 +74,7 @@ export default function AdvancedSearch() {
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-5 flex flex-col gap-4">
-      <h3 className="font-semibold text-gray-800">Поиск по столбцам</h3>
+      <h3 className="font-semibold text-gray-800">Поиск</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {TEXT_FIELDS.map((f) => (
           <div key={f.key} className="flex flex-col gap-1">

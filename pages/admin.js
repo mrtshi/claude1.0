@@ -12,7 +12,7 @@ import { sortStatusEntries } from "../lib/statusOrder";
 const TABS = [
   { key: "overview", label: "Обзор и исполнители" },
   { key: "duration", label: "Сроки ремонта" },
-  { key: "search", label: "Поиск по столбцам" },
+  { key: "search", label: "Поиск" },
   { key: "repeats", label: "Повторные заявки" },
 ];
 
