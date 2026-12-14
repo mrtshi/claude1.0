@@ -572,7 +572,7 @@ function MonthlyAverageCheck({ data, executor }) {
         {executor ? ` · ${executor}` : ""}
       </p>
 
-      <div className="flex flex-col gap-2.5 max-h-[460px] overflow-y-auto pr-1">
+      <div className="flex flex-col gap-2.5 max-h-[560px] overflow-y-auto pr-1">
         {months.map((m) => (
           <div key={m.key}>
             <div className="flex items-baseline justify-between gap-2">
