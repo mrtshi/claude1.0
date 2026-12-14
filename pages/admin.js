@@ -301,12 +301,6 @@ export default function AdminPage() {
             onChanged={handleReportsChanged}
           />
           <UploadCard
-            title="Отчёт за 2027 год"
-            reportKey="2027"
-            status={status?.["2027"]}
-            onChanged={handleReportsChanged}
-          />
-          <UploadCard
             title="Архив 2024–2025 год"
             reportKey="archive"
             status={status?.archive_2024_2025}
@@ -343,7 +337,7 @@ export default function AdminPage() {
                   <select
                     value={executor}
                     onChange={(e) => setExecutor(e.target.value)}
-                    className="w-full sm:flex-1 sm:min-w-[180px] border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-polair-blue"
+                    className="w-full sm:w-1/2 sm:flex-none sm:max-w-[50%] border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-polair-blue"
                   >
                     <option value="">Все исполнители</option>
                     {stats?.executors?.map((ex) => (
