@@ -4,6 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 const PERIOD_OPTIONS = [
   { value: "7d", label: "7 дней" },
   { value: "30d", label: "30 дней" },
+  { value: "2027", label: "2027 год" },
   { value: "2026", label: "2026 год" },
   { value: "2025", label: "2025 год" },
   { value: "2024", label: "2024 год" },
@@ -93,7 +94,7 @@ function PeriodSelect({ period, onPeriodChange, className }) {
   );
 }
 
-const YEAR_PERIODS = new Set(["2026", "2025", "2024"]);
+const YEAR_PERIODS = new Set(["2027", "2026", "2025", "2024"]);
 
 export default function DailyChart({
   data,

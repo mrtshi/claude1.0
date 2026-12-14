@@ -18,7 +18,7 @@ const TABS = [
 
 // Quick-select year buttons next to the date range filter. Clicking one
 // sets the range to 1 Jan – 31 Dec of that year.
-const YEAR_BUTTONS = [2024, 2025, 2026];
+const YEAR_BUTTONS = [2024, 2025, 2026, 2027];
 
 // Converts an HTML date input value (YYYY-MM-DD) to Russian dd.mm.yyyy
 // display format. Returns empty string for empty input.
@@ -298,6 +298,12 @@ export default function AdminPage() {
             title="Отчёт за 2026 год"
             reportKey="2026"
             status={status?.["2026"]}
+            onChanged={handleReportsChanged}
+          />
+          <UploadCard
+            title="Отчёт за 2027 год"
+            reportKey="2027"
+            status={status?.["2027"]}
             onChanged={handleReportsChanged}
           />
           <UploadCard

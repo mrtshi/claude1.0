@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { percentShares } from "../lib/format";
 
-const YEAR_BUTTONS = [2024, 2025, 2026];
+const YEAR_BUTTONS = [2024, 2025, 2026, 2027];
 
 const SEVERITY_STYLES = {
   green: "bg-green-100 text-green-800",

@@ -17,7 +17,7 @@ import {
   filterByDateRange,
 } from "../../../lib/dataUtils";
 
-const YEAR_PERIODS = { "2026": 2026, "2025": 2025, "2024": 2024 };
+const YEAR_PERIODS = { "2027": 2027, "2026": 2026, "2025": 2025, "2024": 2024 };
 
 export default async function handler(req, res) {
   if (requireAdminSession(req, res)) return;
@@ -40,10 +40,10 @@ export default async function handler(req, res) {
   const topExecutorsByCount = getTopExecutorsByCount(effectiveRows, 10);
   // Everything below is built from effectiveRows, i.e. limited to the period
   // chosen with the year buttons / date inputs. With no period selected
-  // that is all the data, so every year is shown; with 2026 selected only
-  // 2026 appears.
+  // that is all the data, so every year is shown; with a single year selected only that year appears.
   const monthlyAverageCheck = getMonthlyAverageCheck(effectiveRows, executor || null);
   const years = getYearsPresent(effectiveRows);
+  if ((startDate || "").startsWith("2027-") && !years.includes(2027)) years.push(2027);
   const yearlySummary = getYearlySummary(effectiveRows, executor || null, years);
   const costBreakdownByYear = getCostBreakdownByYear(effectiveRows, executor || null);
 
