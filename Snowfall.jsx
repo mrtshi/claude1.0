@@ -36,6 +36,24 @@ export default function Snowfall() {
       ))}
       <div className="snowdrift snowdrift--back" />
       <div className="snowdrift snowdrift--front" />
+      <div className="holiday-garland holiday-garland--left">
+        <svg className="garland-wire" viewBox="0 0 64 900" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M32 0 C5 90 59 150 32 225 S5 360 32 450 S59 585 32 675 S5 810 32 900" />
+        </svg>
+        {Array.from({ length: 15 }, (_, i) => (
+          <span key={i} className={`garland-bulb garland-bulb--${i % 5}`}
+            style={{ top: `${3 + i * 6.6}%`, left: `${18 + (i % 2) * 25}%`, "--bulb-delay": `${-(i % 7) * .42}s` }} />
+        ))}
+      </div>
+      <div className="holiday-garland holiday-garland--right">
+        <svg className="garland-wire" viewBox="0 0 64 900" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M32 0 C5 90 59 150 32 225 S5 360 32 450 S59 585 32 675 S5 810 32 900" />
+        </svg>
+        {Array.from({ length: 15 }, (_, i) => (
+          <span key={i} className={`garland-bulb garland-bulb--${(i + 2) % 5}`}
+            style={{ top: `${3 + i * 6.6}%`, left: `${18 + (i % 2) * 25}%`, "--bulb-delay": `${-(i % 7) * .42}s` }} />
+        ))}
+      </div>
     </div>
   );
 }
