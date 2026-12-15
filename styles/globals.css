@@ -217,4 +217,3 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .garland-bulb { animation: none; }
 }
-}
