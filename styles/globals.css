@@ -37,50 +37,184 @@ html, body {
 }
 
 
-/* Gentle winter snowfall, kept above the page without blocking interaction. */
+/* Realistic winter snowfall. The entire visual layer is click-through. */
 .snowfall-layer {
   position: fixed;
   inset: 0;
   z-index: 40;
   overflow: hidden;
   pointer-events: none;
-}
-.snowflake {
-  position: absolute;
-  top: -14px;
-  display: block;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 5px rgba(255,255,255,.9), 0 0 10px rgba(194,220,245,.45);
-  animation-name: snow-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-@keyframes snow-fall {
-  0% { transform: translate3d(0, -3vh, 0); }
-  50% { transform: translate3d(var(--snow-drift), 52vh, 0); }
-  100% { transform: translate3d(0, 108vh, 0); }
+  user-select: none;
+  isolation: isolate;
 }
 
-/* A light, gradually-looking snow cap on the top edge of dashboard panels. */
-main .bg-white.border.rounded-xl {
-  position: relative;
+.snowflake {
+  position: absolute;
+  top: -32px;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 34% 28%, #ffffff 0 15%, #f8fcff 32%, #dceaf3 68%, #b8cbd8 100%);
+  border: 1px solid rgba(255,255,255,.92);
+  box-shadow:
+    0 0 3px 1px rgba(255,255,255,.8),
+    0 0 9px 2px rgba(220,240,255,.45),
+    inset -2px -2px 4px rgba(125,158,180,.22),
+    inset 2px 2px 3px rgba(255,255,255,.95);
+  animation-name: snow-fall, snow-sway;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  will-change: transform;
 }
-main .bg-white.border.rounded-xl::before {
+.snowflake::before,
+.snowflake::after {
   content: "";
   position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  top: -1px;
-  left: 7px;
-  right: 7px;
-  height: 7px;
-  border-radius: 0 0 55% 55%;
-  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(235,245,252,.82));
-  box-shadow: 0 2px 3px rgba(120,150,175,.12);
-  opacity: .9;
+  left: 50%;
+  top: 50%;
+  width: 145%;
+  height: 1px;
+  border-radius: 2px;
+  background: rgba(255,255,255,.82);
+  box-shadow: 0 0 3px rgba(255,255,255,.65);
+  transform: translate(-50%, -50%) rotate(60deg);
 }
+.snowflake::after {
+  transform: translate(-50%, -50%) rotate(-60deg);
+}
+.snowflake--soft {
+  filter: blur(var(--snow-blur, .6px));
+}
+
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--snow-drift), 110vh, 0) rotate(360deg); }
+}
+@keyframes snow-sway {
+  0%, 100% { margin-left: -5px; }
+  50% { margin-left: 5px; }
+}
+
+/* Two soft, uneven snow banks build up along the bottom edge.
+   They remain transparent to pointer events and never cover controls. */
+.snowdrift {
+  position: absolute;
+  left: -4%;
+  width: 108%;
+  bottom: -2px;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 -2px 5px rgba(225,240,250,.16));
+}
+.snowdrift--back {
+  height: clamp(24px, 5vh, 54px);
+  opacity: .78;
+  background:
+    radial-gradient(ellipse 18% 70% at 8% 100%, #f7fbff 0 65%, transparent 68%),
+    radial-gradient(ellipse 22% 85% at 28% 100%, #eaf3f9 0 65%, transparent 68%),
+    radial-gradient(ellipse 25% 80% at 54% 100%, #f8fcff 0 65%, transparent 68%),
+    radial-gradient(ellipse 20% 75% at 78% 100%, #eaf3f9 0 65%, transparent 68%),
+    radial-gradient(ellipse 17% 80% at 96% 100%, #f8fcff 0 65%, transparent 68%);
+  animation: snow-build-back 18s ease-out both;
+}
+.snowdrift--front {
+  height: clamp(15px, 3.2vh, 36px);
+  opacity: .96;
+  background:
+    radial-gradient(ellipse 24% 95% at 12% 100%, #ffffff 0 62%, transparent 66%),
+    radial-gradient(ellipse 28% 100% at 42% 100%, #f3f8fc 0 62%, transparent 66%),
+    radial-gradient(ellipse 26% 95% at 72% 100%, #ffffff 0 62%, transparent 66%),
+    radial-gradient(ellipse 18% 90% at 94% 100%, #f1f7fb 0 62%, transparent 66%);
+  animation: snow-build-front 24s ease-out both;
+}
+@keyframes snow-build-back {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes snow-build-front {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .snowflake { animation: none; display: none; }
+  .snowdrift { animation: none; }
+}
+
+
+/* Warm holiday garlands framing the page; fully click-through. */
+.holiday-garland {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: clamp(24px, 4vw, 54px);
+  z-index: 41;
+  pointer-events: none;
+  user-select: none;
+  opacity: .94;
+}
+.holiday-garland--left { left: 3px; }
+.holiday-garland--right { right: 3px; transform: scaleX(-1); }
+.garland-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.garland-wire path {
+  fill: none;
+  stroke: #243d2d;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.35));
+}
+.garland-bulb {
+  position: absolute;
+  width: clamp(8px, 1.05vw, 13px);
+  height: clamp(12px, 1.5vw, 18px);
+  border-radius: 48% 48% 45% 45%;
+  transform: translate(-50%, -20%) rotate(-12deg);
+  background: radial-gradient(circle at 34% 25%, #fff8d5 0 10%, #ffe9a1 24%, #f5b94c 62%, #b96b20 100%);
+  box-shadow: 0 0 5px 2px rgba(255,208,112,.75), 0 0 13px 4px rgba(255,181,70,.48);
+  animation: garland-glow 2.8s ease-in-out infinite;
+  animation-delay: var(--bulb-delay, 0s);
+}
+.garland-bulb::before {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 4px;
+  left: 50%;
+  top: -3px;
+  transform: translateX(-50%);
+  border-radius: 2px 2px 0 0;
+  background: #35523b;
+}
+.garland-bulb--1 {
+  background: radial-gradient(circle at 34% 25%, #fff5e9 0 10%, #ffd1a4 24%, #ee8b55 62%, #9b452d 100%);
+  box-shadow: 0 0 5px 2px rgba(255,168,112,.7), 0 0 13px 4px rgba(255,126,78,.4);
+}
+.garland-bulb--2 {
+  background: radial-gradient(circle at 34% 25%, #f4fff1 0 10%, #d4efb0 24%, #8dc879 62%, #3b7748 100%);
+  box-shadow: 0 0 5px 2px rgba(190,255,164,.65), 0 0 13px 4px rgba(129,211,113,.38);
+}
+.garland-bulb--3 {
+  background: radial-gradient(circle at 34% 25%, #fff1ed 0 10%, #ffc0ad 24%, #e66c64 62%, #8d343b 100%);
+  box-shadow: 0 0 5px 2px rgba(255,147,134,.68), 0 0 13px 4px rgba(235,90,90,.4);
+}
+.garland-bulb--4 {
+  background: radial-gradient(circle at 34% 25%, #fffbe6 0 10%, #fff0a8 24%, #e8c85e 62%, #92712e 100%);
+}
+@keyframes garland-glow {
+  0%, 100% { filter: brightness(.82); opacity: .82; }
+  50% { filter: brightness(1.22); opacity: 1; }
+}
+@media (max-width: 640px) {
+  .holiday-garland { width: 23px; opacity: .78; }
+  .garland-bulb { width: 8px; height: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garland-bulb { animation: none; }
 }
