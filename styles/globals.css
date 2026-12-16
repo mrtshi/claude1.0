@@ -35,3 +35,69 @@ html, body {
   opacity: 1 !important;
   visibility: visible !important;
 }
+
+/* Unified admin workspace styling */
+.admin-workspace {
+  color: #17243b;
+}
+.admin-workspace .bg-white.border.border-gray-200.rounded-xl.shadow-sm,
+.admin-workspace .bg-white.border.border-gray-200.rounded-xl,
+.admin-workspace .bg-white.border.border-gray-200.rounded-lg {
+  border-color: #e5ebf3;
+  border-radius: 18px;
+  box-shadow: 0 8px 26px rgba(24, 45, 78, 0.055);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.admin-workspace .bg-white.border.border-gray-200.rounded-lg:hover {
+  border-color: #cbd9ed;
+  box-shadow: 0 10px 28px rgba(24, 45, 78, 0.085);
+}
+.admin-workspace input:not([type="file"]),
+.admin-workspace select,
+.admin-workspace textarea {
+  min-height: 42px;
+  border-color: #dce4ef;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #25344b;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.admin-workspace input:focus,
+.admin-workspace select:focus,
+.admin-workspace textarea:focus {
+  border-color: #3978d8;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(45, 111, 211, .12);
+}
+.admin-workspace button,
+.admin-workspace label.cursor-pointer {
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+.admin-workspace button:active,
+.admin-workspace label.cursor-pointer:active {
+  transform: translateY(1px);
+}
+.admin-workspace table thead th {
+  color: #718096;
+  font-weight: 600;
+  letter-spacing: .015em;
+}
+.admin-workspace table tbody tr {
+  transition: background-color .15s ease;
+}
+.admin-workspace table tbody tr:hover {
+  background: #f7faff;
+}
+.admin-workspace .admin-section-title {
+  color: #1d2c43;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+@media (max-width: 640px) {
+  .admin-workspace .bg-white.border.border-gray-200.rounded-xl.shadow-sm,
+  .admin-workspace .bg-white.border.border-gray-200.rounded-xl,
+  .admin-workspace .bg-white.border.border-gray-200.rounded-lg {
+    border-radius: 15px;
+  }
+}
