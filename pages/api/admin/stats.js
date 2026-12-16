@@ -2,6 +2,7 @@ import { readStore } from "../../../lib/store";
 import { requireAdminSession } from "../../../lib/adminAuth";
 import {
   getAllRows,
+  dedupeByTicket,
   getExecutorList,
   getExecutorStats,
   getTopExecutorsByCount,
@@ -18,6 +19,46 @@ import {
 } from "../../../lib/dataUtils";
 
 const YEAR_PERIODS = { "2027": 2027, "2026": 2026, "2025": 2025, "2024": 2024 };
+
+function buildMonitoring(rows) {
+  const tickets = dedupeByTicket(rows);
+  const terminal = (s) => /утвержден|решено иным способом|отклонена|выполнен/i.test(String(s || '').toLowerCase());
+  const active = tickets.filter(t => t.status && !terminal(t.status));
+  const now = new Date();
+  const age = (t) => {
+    const m = String(t.dateReceived || '').match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})$/);
+    if (!m) return null;
+    const y = Number(m[3].length === 2 ? '20' + m[3] : m[3]);
+    const d = new Date(y, Number(m[2])-1, Number(m[1]));
+    return Number.isNaN(d.getTime()) ? null : Math.max(0, Math.floor((now-d)/86400000));
+  };
+  const ageing = { 'до 7 дней':0, '8–14 дней':0, '15–30 дней':0, '31–60 дней':0, 'более 60 дней':0, 'без даты':0 };
+  active.forEach(t => { const n=age(t); if(n===null) ageing['без даты']++; else if(n<=7) ageing['до 7 дней']++; else if(n<=14) ageing['8–14 дней']++; else if(n<=30) ageing['15–30 дней']++; else if(n<=60) ageing['31–60 дней']++; else ageing['более 60 дней']++; });
+  const byExecutor = {};
+  active.forEach(t => { const k=t.executor || 'Не указан'; byExecutor[k]=(byExecutor[k]||0)+1; });
+  const byStatus = {};
+  tickets.forEach(t => { const k=t.status || 'Статус не указан'; byStatus[k]=(byStatus[k]||0)+1; });
+  const malfunctionGroups = [
+    ['Охлаждение и температурный режим', /охлажд|температур|не набирает холод|не холодит|тепл/i],
+    ['Компрессор', /компрессор/i], ['Электроника и управление', /электрон|плата|контроллер|управлени/i],
+    ['Датчики', /датчик|термостат|термопар/i], ['Перемораживание', /перемораж|замораж|перемерз/i],
+    ['Утечки и герметичность', /утеч|герметич|фреон|хладагент/i],
+    ['Электропитание', /питан|напряжен|автомат|электрик|электрическ/i],
+  ];
+  const malfunctionCounts = {};
+  tickets.forEach(t => { const text=String(t.malfunction||'').toLowerCase(); let found=false; for(const [label,re] of malfunctionGroups){ if(re.test(text)){malfunctionCounts[label]=(malfunctionCounts[label]||0)+1; found=true;} } if(!found) malfunctionCounts['Прочие / не классифицировано']=(malfunctionCounts['Прочие / не классифицировано']||0)+1; });
+  const equipment = {};
+  tickets.forEach(t => { const k=t.nomenclature || 'Номенклатура не указана'; if(!equipment[k]) equipment[k]={name:k,tickets:0,serials:new Set()}; equipment[k].tickets++; if(t.serialNumber) equipment[k].serials.add(t.serialNumber); });
+  const serialVisits = {};
+  tickets.forEach(t => { if(t.serialNumber) serialVisits[t.serialNumber]=(serialVisits[t.serialNumber]||0)+1; });
+  const knownSerialTickets = tickets.filter(t=>t.serialNumber);
+  const repeatedSerialTickets = knownSerialTickets.filter(t=>serialVisits[t.serialNumber]>1).length;
+  const firstTime = knownSerialTickets.length ? Math.round((knownSerialTickets.length-repeatedSerialTickets)/knownSerialTickets.length*100) : null;
+  const equipmentRanking = Object.values(equipment).map(e=>({name:e.name,tickets:e.tickets,serialCount:e.serials.size})).sort((a,b)=>b.tickets-a.tickets).slice(0,15);
+  const monthMap = {};
+  tickets.forEach(t=>{const m=String(t.dateReceived||'').match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})$/); if(!m)return; const key=`${m[3]}-${String(m[2]).padStart(2,'0')}`; monthMap[key]=(monthMap[key]||0)+1;});
+  return { total:tickets.length, active:active.length, completed:tickets.filter(terminal).length, ageing, byExecutor:Object.entries(byExecutor).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count), byStatus, malfunctionCounts:Object.entries(malfunctionCounts).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count), equipmentRanking, firstTimeFixRate:firstTime, firstTimeFixKnown:knownSerialTickets.length, repeatedSerialTickets, monthly:Object.entries(monthMap).sort(([a],[b])=>a.localeCompare(b)).map(([month,count])=>({month,count})) };
+}
 
 export default async function handler(req, res) {
   if (requireAdminSession(req, res)) return;
@@ -97,5 +138,6 @@ export default async function handler(req, res) {
     drillMonthLabel,
     repeats: repeats.slice(0, 100),
     totalRowsLoaded: rows.length,
+    monitoring: buildMonitoring(effectiveRows),
   });
 }

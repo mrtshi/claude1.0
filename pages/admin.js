@@ -7,6 +7,7 @@ import DailyChart from "../components/DailyChart";
 import RepeatTickets from "../components/RepeatTickets";
 import AdvancedSearch from "../components/AdvancedSearch";
 import RepairDurationStats from "../components/RepairDurationStats";
+import MonitoringDashboard from "../components/MonitoringDashboard";
 import { sortStatusEntries } from "../lib/statusOrder";
 
 const TABS = [
@@ -14,6 +15,7 @@ const TABS = [
   { key: "duration", label: "Сроки ремонта" },
   { key: "search", label: "Поиск" },
   { key: "repeats", label: "Повторные заявки" },
+  { key: "monitoring", label: "Мониторинг" },
 ];
 
 // Quick-select year buttons next to the date range filter. Clicking one
@@ -530,6 +532,8 @@ export default function AdminPage() {
         )}
 
         {tab === "search" && <AdvancedSearch />}
+
+        {tab === "monitoring" && <MonitoringDashboard data={stats?.monitoring} />}
 
         {tab === "repeats" && (
           <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-5">
