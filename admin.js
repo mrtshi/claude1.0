@@ -51,9 +51,18 @@ export default function AdminPage() {
   const titleClickCount = useRef(0);
 
   function handleAdminTitleClick() {
-    titleClickCount.current += 1;
-    if (titleClickCount.current >= 3) {
+    const now = Date.now();
+    const previous = titleClickCount.current;
+    if (!previous || now - previous > 1200) {
+      titleClickCount.current = now;
+      titleClickCount.count = 1;
+      return;
+    }
+    titleClickCount.current = now;
+    titleClickCount.count = (titleClickCount.count || 1) + 1;
+    if (titleClickCount.count >= 3) {
       titleClickCount.current = 0;
+      titleClickCount.count = 0;
       setTetrisOpen(true);
     }
   }
@@ -215,15 +224,16 @@ export default function AdminPage() {
         <Header />
         {tetrisOpen && <AdminTetris onClose={() => setTetrisOpen(false)} />}
         <main className="max-w-sm mx-auto px-4 py-16">
-          <h1 className="text-xl font-bold text-gray-800 text-center mb-2">
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={handleAdminTitleClick}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleAdminTitleClick(); } }}
-              className="cursor-pointer select-none"
-              aria-label="Панель"
-            >Панель</span>{" "}администратора
+          <h1
+            onClick={handleAdminTitleClick}
+            onMouseDown={(e) => e.preventDefault()}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleAdminTitleClick(); } }}
+            role="button"
+            tabIndex={0}
+            aria-label="Трижды нажмите, чтобы открыть секретную игру"
+            className="text-xl font-bold text-gray-800 text-center mb-2 cursor-pointer select-none"
+          >
+            Панель администратора
           </h1>
           <p className="text-gray-500 text-center text-sm mb-8">
             Введите пароль для доступа к статистике
@@ -272,15 +282,16 @@ export default function AdminPage() {
 
       <main className="admin-workspace max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={handleAdminTitleClick}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleAdminTitleClick(); } }}
-              className="cursor-pointer select-none"
-              aria-label="Панель"
-            >Панель</span>{" "}администратора
+          <h1
+            onClick={handleAdminTitleClick}
+            onMouseDown={(e) => e.preventDefault()}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleAdminTitleClick(); } }}
+            role="button"
+            tabIndex={0}
+            aria-label="Трижды нажмите, чтобы открыть секретную игру"
+            className="text-xl sm:text-2xl font-bold text-gray-800 cursor-pointer select-none"
+          >
+            Панель администратора
           </h1>
           <Link href="/" className="text-sm text-polair-blue hover:underline">
             ← На страницу поиска
