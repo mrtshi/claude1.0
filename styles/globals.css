@@ -250,3 +250,56 @@ html, body {
   .admin-workspace [class*="bg-white"],
   .admin-workspace .bg-polair-light { background: rgba(255,255,255,.82) !important; }
 }
+
+
+/* POLAIR GLASS v3 — neutral grey frosted glass + finished rounded title panel */
+.admin-workspace .admin-titlebar {
+  padding: 15px 20px;
+  min-height: 64px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.78);
+  background: rgba(202, 208, 218, .42);
+  -webkit-backdrop-filter: saturate(155%) blur(26px);
+  backdrop-filter: saturate(155%) blur(26px);
+  box-shadow: 0 10px 28px rgba(38, 48, 65, .075),
+              inset 0 1px 0 rgba(255,255,255,.82),
+              inset 0 -1px 0 rgba(110,120,135,.06);
+}
+
+/* Neutralize the blue-white tint: all panels use a restrained grey glass. */
+.admin-workspace [class*="bg-white"],
+.admin-workspace .bg-polair-light {
+  background: rgba(198, 204, 214, .43) !important;
+  border-color: rgba(255,255,255,.78) !important;
+  border-radius: 18px !important;
+  -webkit-backdrop-filter: saturate(155%) blur(26px);
+  backdrop-filter: saturate(155%) blur(26px);
+  box-shadow: 0 10px 30px rgba(38, 48, 65, .075),
+              inset 0 1px 0 rgba(255,255,255,.78),
+              inset 0 -1px 0 rgba(95,105,120,.045) !important;
+}
+
+.admin-workspace [class*="rounded-xl"],
+.admin-workspace [class*="rounded-2xl"],
+.admin-workspace [class*="rounded-lg"] {
+  border-radius: 18px !important;
+}
+
+.admin-workspace input:not([type="file"]),
+.admin-workspace select,
+.admin-workspace textarea {
+  background: rgba(190, 197, 208, .32) !important;
+  border: 1px solid rgba(255,255,255,.82) !important;
+  border-radius: 12px !important;
+}
+
+.admin-workspace [class*="bg-white"]:hover {
+  background: rgba(207, 213, 222, .48) !important;
+  border-color: rgba(255,255,255,.92) !important;
+}
+
+@media (max-width: 640px) {
+  .admin-workspace .admin-titlebar { padding: 13px 15px; border-radius: 16px; }
+  .admin-workspace [class*="bg-white"],
+  .admin-workspace .bg-polair-light { border-radius: 15px !important; }
+}
