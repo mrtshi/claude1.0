@@ -125,10 +125,10 @@ export default function DailyChart({
   }
 
   const title = isDrilledIntoMonth
-    ? `Заявки по дням — ${drillMonthLabel}`
+    ? `Динамика по дням — ${drillMonthLabel}`
     : isMonthlyView
-    ? "Заявки по месяцам"
-    : "Заявки по дням";
+    ? "Динамика по месяцам"
+    : "Динамика по дням";
 
   return (
     <>

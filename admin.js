@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import Header from "../components/Header";
@@ -7,13 +7,16 @@ import DailyChart from "../components/DailyChart";
 import RepeatTickets from "../components/RepeatTickets";
 import AdvancedSearch from "../components/AdvancedSearch";
 import RepairDurationStats from "../components/RepairDurationStats";
+import MonitoringDashboard from "../components/MonitoringDashboard";
 import { sortStatusEntries } from "../lib/statusOrder";
+import AdminTetris from "../components/AdminTetris";
 
 const TABS = [
   { key: "overview", label: "Обзор и исполнители" },
   { key: "duration", label: "Сроки ремонта" },
   { key: "search", label: "Поиск" },
   { key: "repeats", label: "Повторные заявки" },
+  { key: "monitoring", label: "Мониторинг" },
 ];
 
 // Quick-select year buttons next to the date range filter. Clicking one
@@ -44,6 +47,16 @@ export default function AdminPage() {
   const [dailyPeriod, setDailyPeriod] = useState("7d");
   const [drillMonth, setDrillMonth] = useState(null);
   const [tab, setTab] = useState("overview");
+  const [tetrisOpen, setTetrisOpen] = useState(false);
+  const titleClickCount = useRef(0);
+
+  function handleAdminTitleClick() {
+    titleClickCount.current += 1;
+    if (titleClickCount.current >= 3) {
+      titleClickCount.current = 0;
+      setTetrisOpen(true);
+    }
+  }
   // The "Сроки ремонта" tab keeps its own filters (dates, executor)
   // inside the component. To stop them resetting when the user
   // switches tabs, the component is mounted the first time the tab is
@@ -247,10 +260,12 @@ export default function AdminPage() {
       </Head>
       <Header />
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      {tetrisOpen && <AdminTetris onClose={() => setTetrisOpen(false)} />}
+
+      <main className="admin-workspace max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
           <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
-            Панель администратора
+            <span onClick={handleAdminTitleClick} className="cursor-default select-none">Панель</span>{" "}администратора
           </h1>
           <Link href="/" className="text-sm text-polair-blue hover:underline">
             ← На страницу поиска
@@ -308,7 +323,7 @@ export default function AdminPage() {
           />
         </div>
 
-        <div className="flex gap-1 mb-6 border-b border-gray-200 overflow-x-auto">
+        <div className="flex gap-2 mb-6 rounded-2xl border border-slate-200 bg-white/90 p-2 shadow-sm overflow-x-auto">
           {TABS.map((t) => (
             <button
               key={t.key}
@@ -316,10 +331,10 @@ export default function AdminPage() {
                 setTab(t.key);
                 if (t.key === "duration") setDurationOpened(true);
               }}
-              className={`px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
+              className={`rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-all ${
                 tab === t.key
-                  ? "border-polair-blue text-polair-blue"
-                  : "border-transparent text-gray-500 hover:text-gray-700"
+                  ? "bg-gradient-to-r from-slate-900 to-blue-800 text-white shadow-md shadow-blue-900/10"
+                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
               }`}
             >
               {t.label}
@@ -531,9 +546,24 @@ export default function AdminPage() {
 
         {tab === "search" && <AdvancedSearch />}
 
+        {tab === "monitoring" && <MonitoringDashboard
+          data={stats?.monitoring}
+          selectedYear={startDate && endDate && startDate.slice(0, 4) === endDate.slice(0, 4) && startDate.endsWith("-01-01") && endDate.endsWith("-12-31") ? startDate.slice(0, 4) : ""}
+          onSelectYear={(year) => {
+            setDrillMonth(null);
+            if (year) {
+              setStartDate(`${year}-01-01`);
+              setEndDate(`${year}-12-31`);
+            } else {
+              setStartDate("");
+              setEndDate("");
+            }
+          }}
+        />}
+
         {tab === "repeats" && (
-          <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-5">
-            <h3 className="font-semibold text-gray-800 mb-4">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.045)] sm:p-6">
+            <h3 className="mb-4 text-[15px] font-bold tracking-tight text-slate-800">
               Повторные обращения по оборудованию
             </h3>
             <RepeatTickets repeats={stats?.repeats} />

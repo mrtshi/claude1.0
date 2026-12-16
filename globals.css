@@ -36,108 +36,68 @@ html, body {
   visibility: visible !important;
 }
 
-
-/* Realistic winter snowfall. The entire visual layer is click-through. */
-.snowfall-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-  isolation: isolate;
+/* Unified admin workspace styling */
+.admin-workspace {
+  color: #17243b;
 }
-
-.snowflake {
-  position: absolute;
-  top: -32px;
-  display: block;
-  border-radius: 50%;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 34% 28%, #ffffff 0 15%, #f8fcff 32%, #dceaf3 68%, #b8cbd8 100%);
-  border: 1px solid rgba(255,255,255,.92);
-  box-shadow:
-    0 0 3px 1px rgba(255,255,255,.8),
-    0 0 9px 2px rgba(220,240,255,.45),
-    inset -2px -2px 4px rgba(125,158,180,.22),
-    inset 2px 2px 3px rgba(255,255,255,.95);
-  animation-name: snow-fall, snow-sway;
-  animation-timing-function: linear, ease-in-out;
-  animation-iteration-count: infinite, infinite;
-  will-change: transform;
+.admin-workspace .bg-white.border.border-gray-200.rounded-xl.shadow-sm,
+.admin-workspace .bg-white.border.border-gray-200.rounded-xl,
+.admin-workspace .bg-white.border.border-gray-200.rounded-lg {
+  border-color: #e5ebf3;
+  border-radius: 18px;
+  box-shadow: 0 8px 26px rgba(24, 45, 78, 0.055);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
-.snowflake::before,
-.snowflake::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 145%;
-  height: 1px;
-  border-radius: 2px;
-  background: rgba(255,255,255,.82);
-  box-shadow: 0 0 3px rgba(255,255,255,.65);
-  transform: translate(-50%, -50%) rotate(60deg);
+.admin-workspace .bg-white.border.border-gray-200.rounded-lg:hover {
+  border-color: #cbd9ed;
+  box-shadow: 0 10px 28px rgba(24, 45, 78, 0.085);
 }
-.snowflake::after {
-  transform: translate(-50%, -50%) rotate(-60deg);
+.admin-workspace input:not([type="file"]),
+.admin-workspace select,
+.admin-workspace textarea {
+  min-height: 42px;
+  border-color: #dce4ef;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #25344b;
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
-.snowflake--soft {
-  filter: blur(var(--snow-blur, .6px));
+.admin-workspace input:focus,
+.admin-workspace select:focus,
+.admin-workspace textarea:focus {
+  border-color: #3978d8;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(45, 111, 211, .12);
 }
-
-@keyframes snow-fall {
-  0% { transform: translate3d(0, -5vh, 0) rotate(0deg); }
-  100% { transform: translate3d(var(--snow-drift), 110vh, 0) rotate(360deg); }
+.admin-workspace button,
+.admin-workspace label.cursor-pointer {
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
 }
-@keyframes snow-sway {
-  0%, 100% { margin-left: -5px; }
-  50% { margin-left: 5px; }
+.admin-workspace button:active,
+.admin-workspace label.cursor-pointer:active {
+  transform: translateY(1px);
 }
-
-/* Two soft, uneven snow banks build up along the bottom edge.
-   They remain transparent to pointer events and never cover controls. */
-.snowdrift {
-  position: absolute;
-  left: -4%;
-  width: 108%;
-  bottom: -2px;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 -2px 5px rgba(225,240,250,.16));
+.admin-workspace table thead th {
+  color: #718096;
+  font-weight: 600;
+  letter-spacing: .015em;
 }
-.snowdrift--back {
-  height: clamp(24px, 5vh, 54px);
-  opacity: .78;
-  background:
-    radial-gradient(ellipse 18% 70% at 8% 100%, #f7fbff 0 65%, transparent 68%),
-    radial-gradient(ellipse 22% 85% at 28% 100%, #eaf3f9 0 65%, transparent 68%),
-    radial-gradient(ellipse 25% 80% at 54% 100%, #f8fcff 0 65%, transparent 68%),
-    radial-gradient(ellipse 20% 75% at 78% 100%, #eaf3f9 0 65%, transparent 68%),
-    radial-gradient(ellipse 17% 80% at 96% 100%, #f8fcff 0 65%, transparent 68%);
-  animation: snow-build-back 18s ease-out both;
+.admin-workspace table tbody tr {
+  transition: background-color .15s ease;
 }
-.snowdrift--front {
-  height: clamp(15px, 3.2vh, 36px);
-  opacity: .96;
-  background:
-    radial-gradient(ellipse 24% 95% at 12% 100%, #ffffff 0 62%, transparent 66%),
-    radial-gradient(ellipse 28% 100% at 42% 100%, #f3f8fc 0 62%, transparent 66%),
-    radial-gradient(ellipse 26% 95% at 72% 100%, #ffffff 0 62%, transparent 66%),
-    radial-gradient(ellipse 18% 90% at 94% 100%, #f1f7fb 0 62%, transparent 66%);
-  animation: snow-build-front 24s ease-out both;
+.admin-workspace table tbody tr:hover {
+  background: #f7faff;
 }
-@keyframes snow-build-back {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+.admin-workspace .admin-section-title {
+  color: #1d2c43;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
 }
-@keyframes snow-build-front {
-  from { transform: translateY(110%); }
-  to { transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .snowflake { animation: none; display: none; }
-  .snowdrift { animation: none; }
+@media (max-width: 640px) {
+  .admin-workspace .bg-white.border.border-gray-200.rounded-xl.shadow-sm,
+  .admin-workspace .bg-white.border.border-gray-200.rounded-xl,
+  .admin-workspace .bg-white.border.border-gray-200.rounded-lg {
+    border-radius: 15px;
+  }
 }
