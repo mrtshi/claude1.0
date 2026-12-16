@@ -54,34 +54,34 @@ function StatusFunnel({ items = [] }) {
   </div>)}</div>;
 }
 
-function MonthlyChart({ items = [] }) {
-  if (!items.length) return <Empty />;
-  const max = Math.max(1, ...items.map(x => Number(x.count) || 0));
-  return <div className="flex h-52 items-end gap-2 overflow-x-auto border-b border-slate-100 pb-2 pt-4">{items.map((m) => <div key={m.month} className="flex h-full min-w-[30px] flex-1 flex-col items-center justify-end gap-2">
-    <span className="text-[10px] font-semibold tabular-nums text-slate-500">{m.count}</span>
-    <div className="flex w-full flex-1 items-end"><div className="mx-auto w-full max-w-8 rounded-t-md bg-gradient-to-t from-blue-700 to-sky-400 shadow-sm" style={{ height: `${Math.max(m.count ? 4 : 0, m.count / max * 100)}%` }} /></div>
-    <span className="max-w-full truncate text-[9px] text-slate-400" title={m.month}>{String(m.month).slice(5) || m.month}</span>
-  </div>)}</div>;
-}
 
-export default function MonitoringDashboard({ data }) {
+export default function MonitoringDashboard({ data, selectedYear, onSelectYear }) {
   const ageing = useMemo(() => Object.entries(data?.ageing || {}).map(([name, count]) => ({ name, count })), [data]);
   const statuses = useMemo(() => Object.entries(data?.byStatus || {}).map(([name, count]) => ({ name, count })), [data]);
   const firstTime = data?.firstTimeFixRate;
   const executorRows = data?.byExecutor || [];
   const equipment = data?.equipmentRanking || [];
   const malfunctions = data?.malfunctionCounts || [];
-  const months = data?.monthly || [];
   return <div className="space-y-6 pb-4">
     <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#102b50] to-[#145b91] px-6 py-7 text-white shadow-[0_18px_45px_rgba(15,48,83,0.2)] sm:px-8">
       <div className="absolute -right-12 -top-24 h-72 w-72 rounded-full border-[36px] border-white/[0.045]"/><div className="absolute -bottom-32 right-28 h-64 w-64 rounded-full border-[28px] border-cyan-300/[0.07]"/>
       <div className="relative flex flex-wrap items-end justify-between gap-4"><div><div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-100"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400"/> Polair · аналитика</div><h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Мониторинг сервиса</h2><p className="mt-2 max-w-xl text-sm leading-6 text-blue-100/75">Сводная картина по заявкам, загрузке команды и качеству ремонта.</p></div><div className="rounded-2xl border border-white/15 bg-white/[0.08] px-4 py-3 backdrop-blur"><p className="text-[10px] font-semibold uppercase tracking-wider text-blue-100/60">Заявок в выборке</p><p className="mt-1 text-2xl font-bold tabular-nums">{number(data?.total)}</p></div></div>
     </div>
 
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <Section title="Период мониторинга" subtitle="Выберите год, чтобы обновить показатели и распределения">
+      <div className="flex flex-wrap gap-2">
+        {["", "2024", "2025", "2026", "2027"].map((year) => {
+          const active = String(selectedYear || "") === year;
+          return <button key={year || "all"} type="button" onClick={() => onSelectYear?.(year)} aria-pressed={active} className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${active ? "border-blue-700 bg-blue-700 text-white shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50"}`}>
+            {year || "Все годы"}
+          </button>;
+        })}
+      </div>
+    </Section>
+
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       <Kpi label="Всего заявок" value={number(data?.total)} hint="За выбранный период" icon="▤" tone="blue"/>
       <Kpi label="Открытые заявки" value={number(data?.active)} hint="Требуют контроля" icon="◷" tone="amber"/>
-      <Kpi label="Завершено" value={number(data?.completed)} hint="Закрытые обращения" icon="✓" tone="green"/>
       <Kpi label="Без выявленного повтора" value={firstTime == null ? "—" : `${firstTime}%`} hint={`Серийных номеров в расчёте: ${number(data?.firstTimeFixKnown)}`} icon="↻" tone="violet"/>
     </div>
 
@@ -99,7 +99,6 @@ export default function MonitoringDashboard({ data }) {
       </Section>
     </div>
 
-    <Section title="Динамика обращений" subtitle="Количество заявок по месяцам · дата принятия в ремонт"><MonthlyChart items={months}/></Section>
     <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-[11px] leading-5 text-blue-800"><span className="mt-0.5">ⓘ</span><p>Статистика строится по загруженным отчётам и выбранному периоду. Если в исходных данных нет статуса, исполнителя, даты или серийного номера, соответствующие показатели могут быть неполными. Рейтинг оборудования отражает число обращений, а не вероятность отказа на единицу парка.</p></div>
   </div>;
 }

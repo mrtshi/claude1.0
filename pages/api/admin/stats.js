@@ -35,7 +35,7 @@ function buildMonitoring(rows) {
   const ageing = { 'до 7 дней':0, '8–14 дней':0, '15–30 дней':0, '31–60 дней':0, 'более 60 дней':0, 'без даты':0 };
   active.forEach(t => { const n=age(t); if(n===null) ageing['без даты']++; else if(n<=7) ageing['до 7 дней']++; else if(n<=14) ageing['8–14 дней']++; else if(n<=30) ageing['15–30 дней']++; else if(n<=60) ageing['31–60 дней']++; else ageing['более 60 дней']++; });
   const byExecutor = {};
-  active.forEach(t => { const k=t.executor || 'Не указан'; byExecutor[k]=(byExecutor[k]||0)+1; });
+  active.forEach(t => { const k=t.executor || 'Регистрация'; byExecutor[k]=(byExecutor[k]||0)+1; });
   const byStatus = {};
   tickets.forEach(t => { const k=t.status || 'Статус не указан'; byStatus[k]=(byStatus[k]||0)+1; });
   const malfunctionGroups = [
