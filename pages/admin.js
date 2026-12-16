@@ -250,7 +250,7 @@ export default function AdminPage() {
       <Header />
 
       <main className="admin-workspace max-w-6xl mx-auto px-4 py-8">
-        <div className="admin-titlebar flex items-center justify-between mb-6 flex-wrap gap-2">
+        <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
           <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
             Панель администратора
           </h1>

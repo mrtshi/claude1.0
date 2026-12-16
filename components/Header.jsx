@@ -4,7 +4,7 @@ export default function Header() {
   const [logoFailed, setLogoFailed] = useState(false);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-white/60 shadow-sm">
+    <header className="sticky top-0 z-20 bg-white/40 backdrop-blur-md border-b border-white/50 shadow-sm">
       <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-center">
         {!logoFailed ? (
           <img
