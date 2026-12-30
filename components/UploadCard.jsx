@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
+import { upload } from "@vercel/blob/client";
 
 export default function UploadCard({ title, reportKey, status, onChanged }) {
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
 
@@ -10,17 +12,39 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const lowerName = file.name.toLowerCase();
+    if (!lowerName.endsWith(".xlsx") && !lowerName.endsWith(".xls")) {
+      setMessageType("error");
+      setMessage("Выберите файл Excel в формате .xlsx или .xls");
+      return;
+    }
+
     setUploading(true);
+    setProgress(0);
     setMessage("");
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("reportKey", reportKey);
-
+    let uploadedPathname = null;
     try {
-      const res = await fetch("/api/admin/upload", {
+      const safeName = file.name.replace(/[^a-zA-Zа-яА-Я0-9._-]/g, "_");
+      const pathname = `polair-report-imports/${reportKey}/${Date.now()}-${safeName}`;
+
+      const blob = await upload(pathname, file, {
+        access: "private",
+        handleUploadUrl: "/api/admin/upload-token",
+        clientPayload: JSON.stringify({ reportKey }),
+        multipart: file.size > 100 * 1024 * 1024,
+        onUploadProgress: (event) => setProgress(Math.round(event.percentage || 0)),
+      });
+      uploadedPathname = blob.pathname;
+
+      const res = await fetch("/api/admin/import-blob", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pathname: blob.pathname,
+          reportKey,
+          fileName: file.name,
+        }),
       });
       const responseText = await res.text();
       let data = {};
@@ -29,32 +53,25 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
       } catch {
         data = { error: responseText };
       }
+
       if (!res.ok) {
-        setMessageType("error");
-        const detail = data.error || data.message || "";
-        setMessage(
-          detail
-            ? `Ошибка загрузки (${res.status}): ${detail}`
-            : `Сервер вернул ошибку ${res.status}. Возможно, файл превышает допустимый размер загрузки Vercel.`
-        );
-      } else if (data.warning) {
-        setMessageType("warning");
-        setMessage(`Уникальных заявок: ${data.uniqueTicketCount}. ${data.warning}`);
-        onChanged?.();
-      } else {
-        setMessageType("success");
-        setMessage(`Уникальных заявок: ${data.uniqueTicketCount}`);
-        onChanged?.();
+        throw new Error(data.error || data.message || `Ошибка обработки файла (${res.status})`);
       }
-    } catch (err) {
-      setMessageType("error");
+
+      setMessageType(data.warning ? "warning" : "success");
       setMessage(
-        err?.message
-          ? `Не удалось получить ответ сервера: ${err.message}`
-          : "Не удалось связаться с сервером. Проверьте соединение и попробуйте ещё раз."
+        data.warning
+          ? `Уникальных заявок: ${data.uniqueTicketCount}. ${data.warning}`
+          : `Уникальных заявок: ${data.uniqueTicketCount}`
       );
+      onChanged?.();
+    } catch (err) {
+      console.error("Report upload failed", err);
+      setMessageType("error");
+      setMessage(err?.message || "Не удалось загрузить или обработать файл");
     } finally {
       setUploading(false);
+      setProgress(0);
       if (fileRef.current) fileRef.current.value = "";
     }
   }
@@ -70,8 +87,12 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
       if (res.ok) {
         setMessage("");
         onChanged?.();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setMessageType("error");
+        setMessage(data.error || "Не удалось удалить файл");
       }
-    } catch (err) {
+    } catch {
       setMessageType("error");
       setMessage("Не удалось удалить файл");
     }
@@ -80,7 +101,6 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
   return (
     <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-5 flex flex-col gap-3">
       <h3 className="font-semibold text-gray-800">{title}</h3>
-
       {status?.fileName ? (
         <div className="text-sm bg-polair-light rounded-lg px-3 py-2 flex flex-col gap-1">
           <span className="text-gray-700 font-medium truncate">{status.fileName}</span>
@@ -95,7 +115,7 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
 
       <div className="flex gap-2 flex-wrap">
         <label className="cursor-pointer bg-polair-blue hover:bg-polair-dark transition-colors text-white text-sm font-medium rounded-lg px-4 py-2">
-          {uploading ? "Загрузка..." : status?.fileName ? "Заменить файл" : "Загрузить файл"}
+          {uploading ? `Загрузка… ${progress}%` : status?.fileName ? "Заменить файл" : "Загрузить файл"}
           <input
             ref={fileRef}
             type="file"
@@ -105,27 +125,28 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
             disabled={uploading}
           />
         </label>
-
         {status?.fileName && (
           <button
             onClick={handleDelete}
-            className="bg-red-50 hover:bg-red-100 transition-colors text-red-600 text-sm font-medium rounded-lg px-4 py-2"
+            disabled={uploading}
+            className="bg-red-50 hover:bg-red-100 transition-colors text-red-600 text-sm font-medium rounded-lg px-4 py-2 disabled:opacity-50"
           >
             Удалить
           </button>
         )}
       </div>
 
+      {uploading && (
+        <div className="h-2 overflow-hidden rounded-full bg-blue-100">
+          <div className="h-full bg-polair-blue transition-all" style={{ width: `${progress}%` }} />
+        </div>
+      )}
       {message && (
-        <div
-          className={`text-xs rounded-lg px-3 py-2 ${
-            messageType === "error"
-              ? "bg-red-50 text-red-600"
-              : messageType === "warning"
-              ? "bg-amber-50 text-amber-700"
-              : "bg-green-50 text-green-700"
-          }`}
-        >
+        <div className={`text-xs rounded-lg px-3 py-2 ${
+          messageType === "error" ? "bg-red-50 text-red-600" :
+          messageType === "warning" ? "bg-amber-50 text-amber-700" :
+          "bg-green-50 text-green-700"
+        }`}>
           {message}
         </div>
       )}
