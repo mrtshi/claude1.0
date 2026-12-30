@@ -5,7 +5,8 @@ export default function Document() {
     <Html lang="ru">
       <Head>
         <meta charSet="utf-8" />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" type="image/svg+xml" href="/polair-symbol.svg" />
+        <link rel="alternate icon" href="/favicon.ico" />
 
         {/* Yandex.Metrika counter */}
         <script
