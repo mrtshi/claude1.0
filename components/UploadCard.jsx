@@ -27,10 +27,9 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
       const safeName = file.name.replace(/[^a-zA-Zа-яА-Я0-9._-]/g, "_");
       const pathname = `polair-report-imports/${reportKey}/${Date.now()}-${safeName}`;
 
-      const contentType = file.type ||
-        (lowerName.endsWith(".xlsx")
-          ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          : "application/vnd.ms-excel");
+      const contentType = lowerName.endsWith(".xlsx")
+        ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        : "application/vnd.ms-excel";
 
       const tokenResponse = await fetch("/api/admin/get-upload-url", {
         method: "POST",
@@ -53,7 +52,7 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
         const uploadError = await uploadResponse.text().catch(() => "");
         throw new Error(uploadError || `Хранилище отклонило файл (${uploadResponse.status})`);
       }
-      const uploadedPathname = pathname;
+      uploadedPathname = pathname;
 
       const res = await fetch("/api/admin/import-blob", {
         method: "POST",
