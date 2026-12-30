@@ -297,20 +297,22 @@ export default function AdminPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-          <UploadCard
-            title="Отчёт за 2027 год"
-            reportKey="2027"
-            status={status?.["2027"]}
-            onChanged={handleReportsChanged}
-          />
-          <UploadCard
-            title="Архив 2024–2026 год"
-            reportKey="archive"
-            status={status?.archive_2024_2026}
-            onChanged={handleReportsChanged}
-          />
-        </div>
+        {tab === "overview" && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+            <UploadCard
+              title="Отчёт за 2027 год"
+              reportKey="2027"
+              status={status?.["2027"]}
+              onChanged={handleReportsChanged}
+            />
+            <UploadCard
+              title="Архив 2024–2026 год"
+              reportKey="archive"
+              status={status?.archive_2024_2026}
+              onChanged={handleReportsChanged}
+            />
+          </div>
+        )}
 
         <div className="flex gap-2 mb-6 rounded-2xl border border-slate-200 bg-white/90 p-2 shadow-sm overflow-x-auto">
           {TABS.map((t) => (
