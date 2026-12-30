@@ -117,8 +117,10 @@ export default function AscMapRussia() {
     let resizeObserver;
     loadLeaflet().then(async L => {
       if (cancelled || !mapElement.current) return;
-      map = L.map(mapElement.current, { zoomControl: true, scrollWheelZoom: true, preferCanvas: true });
+      map = L.map(mapElement.current, { zoomControl: true, scrollWheelZoom: true, preferCanvas: true, attributionControl: false });
       mapInstance.current = map;
+      // Keep the required OpenStreetMap credit, but remove Leaflet's default attribution prefix.
+      L.control.attribution({ prefix: false }).addTo(map);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 10,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
