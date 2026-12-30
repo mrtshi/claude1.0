@@ -22,10 +22,21 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
+      const responseText = await res.text();
+      let data = {};
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        data = { error: responseText };
+      }
       if (!res.ok) {
         setMessageType("error");
-        setMessage(data.error || "Ошибка загрузки файла");
+        const detail = data.error || data.message || "";
+        setMessage(
+          detail
+            ? `Ошибка загрузки (${res.status}): ${detail}`
+            : `Сервер вернул ошибку ${res.status}. Возможно, файл превышает допустимый размер загрузки Vercel.`
+        );
       } else if (data.warning) {
         setMessageType("warning");
         setMessage(`Уникальных заявок: ${data.uniqueTicketCount}. ${data.warning}`);
@@ -37,7 +48,11 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
       }
     } catch (err) {
       setMessageType("error");
-      setMessage("Ошибка соединения с сервером");
+      setMessage(
+        err?.message
+          ? `Не удалось получить ответ сервера: ${err.message}`
+          : "Не удалось связаться с сервером. Проверьте соединение и попробуйте ещё раз."
+      );
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
