@@ -4,7 +4,7 @@ const number = (v) => Number(v || 0).toLocaleString("ru-RU");
 
 function Section({ title, subtitle, action, children, className = "" }) {
   return (
-    <section className={`rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.045)] sm:p-6 ${className}`}>
+    <section className={`monitoring-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 ${className}`}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div><h3 className="text-[15px] font-bold tracking-tight text-slate-800">{title}</h3>{subtitle && <p className="mt-1 text-xs leading-5 text-slate-400">{subtitle}</p>}</div>
         {action}
@@ -21,7 +21,7 @@ function Kpi({ label, value, hint, icon, tone = "blue" }) {
     amber: "bg-amber-50 text-amber-600 ring-amber-100",
     violet: "bg-violet-50 text-violet-600 ring-violet-100",
   };
-  return <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.035)] sm:p-5">
+  return <div className="monitoring-kpi relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
     <div className="flex items-center justify-between gap-3"><p className="text-xs font-semibold text-slate-500">{label}</p><span className={`flex h-9 w-9 items-center justify-center rounded-xl text-lg ring-1 ${tones[tone]}`}>{icon}</span></div>
     <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">{value ?? "—"}</p>
     {hint && <p className="mt-1.5 text-[11px] leading-4 text-slate-400">{hint}</p>}
@@ -62,11 +62,20 @@ export default function MonitoringDashboard({ data, selectedYear, onSelectYear }
   const executorRows = data?.byExecutor || [];
   const equipment = data?.equipmentRanking || [];
   const malfunctions = data?.malfunctionCounts || [];
-  return <div className="space-y-6 pb-4">
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#102b50] to-[#145b91] px-6 py-7 text-white shadow-[0_18px_45px_rgba(15,48,83,0.2)] sm:px-8">
-      <div className="absolute -right-12 -top-24 h-72 w-72 rounded-full border-[36px] border-white/[0.045]"/><div className="absolute -bottom-32 right-28 h-64 w-64 rounded-full border-[28px] border-cyan-300/[0.07]"/>
-      <div className="relative flex flex-wrap items-end justify-between gap-4"><div><div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-100"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400"/> Polair · аналитика</div><h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Мониторинг сервиса</h2><p className="mt-2 max-w-xl text-sm leading-6 text-blue-100/75">Сводная картина по заявкам, загрузке команды и качеству ремонта.</p></div><div className="rounded-2xl border border-white/15 bg-white/[0.08] px-4 py-3 backdrop-blur"><p className="text-[10px] font-semibold uppercase tracking-wider text-blue-100/60">Заявок в выборке</p><p className="mt-1 text-2xl font-bold tabular-nums">{number(data?.total)}</p></div></div>
-    </div>
+  return <div className="monitoring-dashboard space-y-5 pb-4">
+    <section className="monitoring-heading flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm sm:px-7">
+      <div>
+        <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"/> POLAIR · АНАЛИТИКА
+        </div>
+        <h2 className="text-2xl font-bold tracking-tight text-slate-800 sm:text-[27px]">Мониторинг сервиса</h2>
+        <p className="mt-1.5 max-w-xl text-sm leading-6 text-slate-500">Сводная картина по заявкам, загрузке команды и качеству ремонта.</p>
+      </div>
+      <div className="monitoring-total rounded-xl border border-blue-100 bg-blue-50 px-5 py-3.5">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">Заявок в выборке</p>
+        <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{number(data?.total)}</p>
+      </div>
+    </section>
 
     <Section title="Период мониторинга" subtitle="Выберите год, чтобы обновить показатели и распределения">
       <div className="flex flex-wrap gap-2">
