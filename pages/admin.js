@@ -188,7 +188,7 @@ export default function AdminPage() {
           <title>Панель администратора — Polair</title>
         </Head>
         <Header />
-        <main className="max-w-md mx-auto px-4 py-16 text-center text-gray-400 text-sm">
+        <main className="admin-login max-w-md mx-auto px-4 py-16 text-center text-gray-400 text-sm">
           Загрузка...
         </main>
       </>
@@ -202,7 +202,7 @@ export default function AdminPage() {
           <title>Панель администратора — Polair</title>
         </Head>
         <Header />
-        <main className="max-w-sm mx-auto px-4 py-16">
+        <main className="admin-login max-w-sm mx-auto px-4 py-16">
           <h1 className="text-xl font-bold text-gray-800 text-center mb-2">
             Панель администратора
           </h1>

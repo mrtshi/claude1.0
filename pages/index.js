@@ -65,12 +65,10 @@ export default function Home() {
       </Head>
       <Header />
 
-      <main className="max-w-2xl mx-auto px-4 py-10 sm:py-16">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 text-center mb-8">
-          Отслеживание заявок на ремонт оборудования
-        </h1>
+      <main className="public-tracking max-w-6xl mx-auto px-4 py-8 sm:py-12">
+        <section className="tracking-hero"><div className="tracking-hero-copy"><div className="tracking-eyebrow"><span /> СЕРВИС И ПОДДЕРЖКА POLAIR</div><h1>Отслеживание<br/><strong>заявок на ремонт</strong></h1><p>Проверяйте актуальный статус обслуживания оборудования по номеру заявки или заводскому номеру.</p><div className="tracking-assurance"><span>✓</span> Официальный сервис отслеживания заявок</div></div><div className="tracking-product-visual"><img src="https://www.polair.com/upload/iblock/e74/p2ebw1ctbtshvfbpcivsrwuh2wn1qwez/Cabinet_800.png" alt="Холодильные шкафы Polair"/><span>ПРОФЕССИОНАЛЬНОЕ ХОЛОДИЛЬНОЕ ОБОРУДОВАНИЕ</span></div></section><section className="tracking-search-card"><div className="tracking-search-heading"><div><span className="tracking-eyebrow">ОНЛАЙН-СЕРВИС</span><h2>Найти заявку</h2></div><span className="tracking-online"><i/> Сервис доступен</span></div>
 
-        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3 mb-3">
+        <form onSubmit={handleSearch} className="tracking-search-form flex flex-col sm:flex-row gap-3 mb-3">
           <input
             type="text"
             value={query}
@@ -88,7 +86,7 @@ export default function Home() {
           </button>
         </form>
 
-        <p className="text-gray-500 text-center mb-8 text-sm sm:text-base">
+        <p className="tracking-help text-gray-500 text-center mb-8 text-sm sm:text-base">
           Введите номер заявки или серийный номер оборудования для получения информации
         </p>
 
@@ -98,12 +96,13 @@ export default function Home() {
           </div>
         )}
 
+        </section>
         {results && results.length > 0 && (
           <div className="space-y-4">
             {results.map((r, i) => (
               <div
                 key={i}
-                className="bg-white border border-gray-200 rounded-xl shadow-sm p-5"
+                className="tracking-result-card bg-white border border-gray-200 rounded-xl shadow-sm p-5"
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm text-gray-400">
