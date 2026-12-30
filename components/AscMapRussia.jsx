@@ -165,8 +165,8 @@ export default function AscMapRussia() {
         const hasAsc = f => REG_EXACT.includes(normName(f)) || REG_SUB.some(x => normName(f).includes(x));
         const hasDealer = f => DLR_SUB.some(x => normName(f).includes(x));
         L.geoJSON(gj, { style: { fillColor: "#ffffff", color: "#d6e0eb", weight: 1, fillOpacity: .92 } }).addTo(map);
-        const ascRegions = L.geoJSON(gj, { filter: f => hasAsc(f) && !hasDealer(f), style: { fillColor: "#dbeafe", color: "#3b82f6", weight: 1.2, fillOpacity: .9 } }).addTo(map);
-        const dealerRegions = L.geoJSON(gj, { filter: hasDealer, style: { fillColor: "#fef3c7", color: "#d99a16", weight: 1.4, fillOpacity: .95 } }).addTo(map);
+        const ascRegions = L.geoJSON(gj, { filter: f => hasAsc(f) && !hasDealer(f), style: { fillColor: "#dbeafe", color: "#3b82f6", weight: 1.2, fillOpacity: .34 } }).addTo(map);
+        const dealerRegions = L.geoJSON(gj, { filter: hasDealer, style: { fillColor: "#fef3c7", color: "#d99a16", weight: 1.4, fillOpacity: .38 } }).addTo(map);
         // Add marker groups after polygons so points and labels remain visible.
         blueLayer.addTo(map);
         yellowLayer.addTo(map);
