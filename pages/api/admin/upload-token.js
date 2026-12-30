@@ -1,40 +1,47 @@
-import { handleUpload } from "@vercel/blob/client";
-import { hasValidAdminSession } from "../../../lib/adminAuth";
+import { issueSignedToken, presignUrl } from "@vercel/blob";
+import { requireAdminSession } from "../../../lib/adminAuth";
+
+const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const XLS_TYPE = "application/vnd.ms-excel";
+const MAX_FILE_SIZE = 100 * 1024 * 1024;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
-  if (!hasValidAdminSession(req)) {
-    return res.status(401).json({ error: "Требуется авторизация администратора" });
+  if (requireAdminSession(req, res)) return;
+
+  const { pathname, reportKey, contentType } = req.body || {};
+  const prefix = `polair-report-imports/${reportKey}/`;
+  const allowedTypes = [XLSX_TYPE, XLS_TYPE, "application/octet-stream"];
+  if (!["2027", "archive"].includes(reportKey) ||
+      typeof pathname !== "string" || !pathname.startsWith(prefix) ||
+      !/\.(xlsx|xls)$/i.test(pathname) || !allowedTypes.includes(contentType)) {
+    return res.status(400).json({ error: "Некорректные параметры загрузки Excel-файла" });
   }
 
   try {
-    const result = await handleUpload({
-      request: req,
-      body: req.body,
-      onBeforeGenerateToken: async (pathname, clientPayload) => {
-        if (!hasValidAdminSession(req)) throw new Error("Требуется авторизация администратора");
-        let payload = {};
-        try { payload = JSON.parse(clientPayload || "{}"); } catch {}
-        const reportKey = payload.reportKey;
-        const expectedPrefix = `polair-report-imports/${reportKey}/`;
-        if (!["2027", "archive"].includes(reportKey) || !pathname.startsWith(expectedPrefix)) {
-          throw new Error("Некорректный путь загрузки отчёта");
-        }
-        if (!/\.(xlsx|xls)$/i.test(pathname)) throw new Error("Разрешены только файлы Excel");
-        return {
-          allowedContentTypes: [
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "application/vnd.ms-excel",
-            "application/octet-stream",
-          ],
-          maximumSizeInBytes: 100 * 1024 * 1024,
-          addRandomSuffix: true,
-        };
-      },
+    // issueSignedToken uses the Vercel OIDC connection already used by
+    // this project for private Blob reads/writes; no extra RW token is needed.
+    const validUntil = Date.now() + 10 * 60 * 1000;
+    const token = await issueSignedToken({
+      pathname,
+      operations: ["put"],
+      allowedContentTypes: [contentType],
+      maximumSizeInBytes: MAX_FILE_SIZE,
+      validUntil,
     });
-    return res.status(200).json(result);
+    const signed = await presignUrl(token, {
+      operation: "put",
+      pathname,
+      access: "private",
+      allowedContentTypes: [contentType],
+      maximumSizeInBytes: MAX_FILE_SIZE,
+      validUntil,
+      addRandomSuffix: false,
+      allowOverwrite: false,
+    });
+    return res.status(200).json({ uploadUrl: signed.presignedUrl });
   } catch (error) {
-    console.error("Blob upload token error", error);
-    return res.status(400).json({ error: error.message || "Не удалось подготовить загрузку" });
+    console.error("Could not create Blob upload URL", error);
+    return res.status(500).json({ error: error.message || "Не удалось создать защищённую ссылку загрузки" });
   }
 }

@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { upload } from "@vercel/blob/client";
 
 export default function UploadCard({ title, reportKey, status, onChanged }) {
   const fileRef = useRef(null);
@@ -28,20 +27,39 @@ export default function UploadCard({ title, reportKey, status, onChanged }) {
       const safeName = file.name.replace(/[^a-zA-Zа-яА-Я0-9._-]/g, "_");
       const pathname = `polair-report-imports/${reportKey}/${Date.now()}-${safeName}`;
 
-      const blob = await upload(pathname, file, {
-        access: "private",
-        handleUploadUrl: "/api/admin/upload-token",
-        clientPayload: JSON.stringify({ reportKey }),
-        multipart: file.size > 100 * 1024 * 1024,
-        onUploadProgress: (event) => setProgress(Math.round(event.percentage || 0)),
+      const contentType = file.type ||
+        (lowerName.endsWith(".xlsx")
+          ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          : "application/vnd.ms-excel");
+
+      const tokenResponse = await fetch("/api/admin/get-upload-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pathname, reportKey, contentType }),
       });
-      uploadedPathname = blob.pathname;
+      const tokenText = await tokenResponse.text();
+      let tokenData = {};
+      try { tokenData = tokenText ? JSON.parse(tokenText) : {}; } catch {}
+      if (!tokenResponse.ok) {
+        throw new Error(tokenData.error || `Не удалось подготовить загрузку (${tokenResponse.status})`);
+      }
+
+      const uploadResponse = await fetch(tokenData.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": contentType },
+        body: file,
+      });
+      if (!uploadResponse.ok) {
+        const uploadError = await uploadResponse.text().catch(() => "");
+        throw new Error(uploadError || `Хранилище отклонило файл (${uploadResponse.status})`);
+      }
+      const uploadedPathname = pathname;
 
       const res = await fetch("/api/admin/import-blob", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          pathname: blob.pathname,
+          pathname: uploadedPathname,
           reportKey,
           fileName: file.name,
         }),
