@@ -53,3 +53,14 @@ html,body{padding:0;margin:0;background:var(--pbg);color:var(--pt);font-family:I
 .asc-map-dashboard .asc-map-popup strong{font-size:14px;color:#12345a}.asc-map-dashboard .asc-map-popup p{margin:8px 0 0;color:#475569}
 .asc-map-dashboard .leaflet-control-attribution{font-size:9px}
 @media(max-width:700px){.asc-map-canvas{height:480px;min-height:380px}}
+
+/* Always-visible ASC city labels and high-contrast map markers */
+.asc-map-dashboard .asc-map-canvas{min-height:620px;width:100%;border-radius:12px;background:#eaf0f5;z-index:0}
+.asc-map-dashboard .asc-map-city-label{background:rgba(255,255,255,.96)!important;border:1px solid #b8c8dc!important;border-radius:5px!important;box-shadow:0 2px 7px rgba(18,45,75,.22)!important;color:#173b68!important;font-size:11px!important;font-weight:750!important;line-height:1.2!important;padding:3px 6px!important;white-space:nowrap!important}
+.asc-map-dashboard .asc-map-city-label:before{display:none!important}
+.asc-map-dashboard .asc-map-city-label-dealer{background:#fff7d6!important;border-color:#d8a51a!important;color:#704b00!important}
+.asc-map-dashboard .leaflet-tooltip-pane{z-index:680!important}
+.asc-map-dashboard .leaflet-marker-pane{z-index:650!important}
+.asc-map-dashboard .leaflet-popup-content{margin:12px 14px;line-height:1.5}
+.asc-map-dashboard .leaflet-popup-content-wrapper{border-radius:10px;box-shadow:0 8px 24px rgba(18,45,75,.2)}
+@media(max-width:800px){.asc-map-dashboard .asc-map-canvas{min-height:480px}.asc-map-dashboard .asc-map-city-label{font-size:10px!important;padding:2px 4px!important}}

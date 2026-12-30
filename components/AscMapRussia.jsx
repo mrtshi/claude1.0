@@ -123,15 +123,26 @@ export default function AscMapRussia() {
         maxZoom: 10,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(map);
-      const blueLayer = L.layerGroup().addTo(map);
-      const yellowLayer = L.layerGroup().addTo(map);
+      // Markers use a dedicated pane above GeoJSON region polygons.
+      map.createPane("ascMarkerPane");
+      map.getPane("ascMarkerPane").style.zIndex = 650;
+      map.getPane("ascMarkerPane").style.pointerEvents = "auto";
+      const blueLayer = L.layerGroup();
+      const yellowLayer = L.layerGroup();
       const markerFor = (item, dealer) => {
         const marker = L.circleMarker([item.lat, item.lon], {
+          pane: "ascMarkerPane",
           radius: 7, fillColor: dealer ? "#facc15" : "#2563eb",
-          color: dealer ? "#1e40af" : "#ffffff", weight: 2, fillOpacity: 1
+          color: dealer ? "#173b68" : "#ffffff", weight: 2.5, fillOpacity: 1,
+          opacity: 1
         });
         const companies = item.companies.map(x => '<div><b>' + x.company + '</b><br><span>Договор: ' + x.contract + '</span></div>').join('<hr style="border:0;border-top:1px solid #e2e8f0;margin:7px 0">');
         marker.bindPopup('<div class="asc-map-popup"><strong>' + item.city + '</strong><p>' + companies + '</p></div>');
+        marker.bindTooltip(item.city, {
+          permanent: true, direction: "top", offset: [0, -8],
+          className: dealer ? "asc-map-city-label asc-map-city-label-dealer" : "asc-map-city-label",
+          opacity: 1
+        });
         marker.addTo(dealer ? yellowLayer : blueLayer);
       };
       cleanCities.forEach(item => markerFor(item, false));
@@ -154,6 +165,9 @@ export default function AscMapRussia() {
         L.geoJSON(gj, { style: { fillColor: "#ffffff", color: "#d6e0eb", weight: 1, fillOpacity: .92 } }).addTo(map);
         const ascRegions = L.geoJSON(gj, { filter: f => hasAsc(f) && !hasDealer(f), style: { fillColor: "#dbeafe", color: "#3b82f6", weight: 1.2, fillOpacity: .9 } }).addTo(map);
         const dealerRegions = L.geoJSON(gj, { filter: hasDealer, style: { fillColor: "#fef3c7", color: "#d99a16", weight: 1.4, fillOpacity: .95 } }).addTo(map);
+        // Add marker groups after polygons so points and labels remain visible.
+        blueLayer.addTo(map);
+        yellowLayer.addTo(map);
         L.control.layers(null, {
           "АСЦ — города": blueLayer, "АСЦ-дилеры — города": yellowLayer,
           "Регионы с АСЦ": ascRegions, "Регионы с АСЦ-дилерами": dealerRegions
