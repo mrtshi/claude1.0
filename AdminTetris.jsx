@@ -8,13 +8,13 @@ const SHAPES = [
 ];
 const COLORS = ["steel","sand","graphite","copper","blue","green","darksteel"];
 const MATERIALS = {
-  steel: "linear-gradient(145deg,#f4f6f7 0%,#aeb7bd 24%,#e3e7e9 48%,#7d898f 100%)",
-  sand: "linear-gradient(145deg,#f0f0ed 0%,#aeb2b2 35%,#e1e2df 65%,#858b8d 100%)",
-  graphite: "linear-gradient(145deg,#596267 0%,#20282c 35%,#424b50 70%,#151b1f 100%)",
-  copper: "linear-gradient(145deg,#c8c4bd 0%,#77736e 42%,#d0cbc2 70%,#55514c 100%)",
-  blue: "linear-gradient(145deg,#d8e5ee 0%,#3d78b5 32%,#1e5791 70%,#b8cbd9 100%)",
-  green: "linear-gradient(145deg,#e6eee8 0%,#39a85d 32%,#087c37 72%,#d4e6d8 100%)",
-  darksteel: "linear-gradient(145deg,#777d80 0%,#252b2e 35%,#51595d 70%,#171c1f 100%)"
+  steel: "https://www.polair.com/upload/iblock/61c/5g98j37vun9cmp8po48rctio3b1hwdsx/2023_03_06_010004.png",
+  sand: "https://www.polair.com/upload/iblock/5bb/jzb9np14ajuxp0if88js4enyqwqklq98/CS107_Bakery-glass-5-front.jpg",
+  graphite: "https://www.polair.com/upload/iblock/426/eublsjvlfl9af7ba0zbnnz5t1la54vly.png",
+  copper: "https://www.polair.com/upload/iblock/9dd/wsq4316v3ktvxcv03g67ferfozxbdo9j/td103_st_1.png",
+  blue: "https://www.polair.com/upload/iblock/624/q8fdwcicavg9o84n677xh7aa5x326rk3/TM3GN_222_GC.front.jpg",
+  green: "https://www.polair.com/upload/iblock/3fc/js1nnhfwoocjlu9nh4wsrh7nrwdu20u4/Monoblok_green_1_gabarit_sm.png",
+  darksteel: "https://www.polair.com/upload/iblock/4fa/24cogsln46t8kdq1vvlk3zv21slwpluj.jpg"
 };
 function cellStyle(color) {
   if (!color) return {
@@ -26,9 +26,13 @@ function cellStyle(color) {
   return {
     aspectRatio: "1", minWidth: 0, borderRadius: 2,
     position: "relative", overflow: "hidden",
-    background: MATERIALS[color] || MATERIALS.steel,
-    border: "1px solid rgba(255,255,255,.58)",
-    boxShadow: "inset 0 1px 2px rgba(255,255,255,.9),inset 0 -2px 4px rgba(0,0,0,.38),0 0 0 1px rgba(8,18,25,.5)"
+    backgroundColor: "#aeb7bd",
+    backgroundImage: `linear-gradient(rgba(12,24,34,.08),rgba(12,24,34,.18)),url("${MATERIALS[color] || MATERIALS.steel}")`,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
+    border: "1px solid rgba(255,255,255,.72)",
+    boxShadow: "inset 0 1px 2px rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,0,0,.35),0 0 0 1px rgba(8,18,25,.5)"
   };
 }
 const empty = () => Array.from({length:H}, () => Array(W).fill(0));
