@@ -16,23 +16,32 @@ const MATERIALS = {
   green: "https://www.polair.com/upload/iblock/3fc/js1nnhfwoocjlu9nh4wsrh7nrwdu20u4/Monoblok_green_1_gabarit_sm.png",
   darksteel: "https://www.polair.com/upload/iblock/4fa/24cogsln46t8kdq1vvlk3zv21slwpluj.jpg"
 };
-function cellStyle(color) {
-  if (!color) return {
-    aspectRatio: "1", minWidth: 0, borderRadius: 2,
+function textureCell(color, x, y, shape) {
+  return {
+    color,
+    u: x,
+    v: y,
+    w: shape[0].length,
+    h: shape.length
+  };
+}
+function cellStyle(cell) {
+  if (!cell) return {
+    aspectRatio: "1", minWidth: 0, borderRadius: 0,
     background: "linear-gradient(145deg,#1b2936,#111c29)",
-    border: "1px solid rgba(255,255,255,.025)",
     boxShadow: "inset 0 1px 3px rgba(0,0,0,.3)"
   };
+  const w = cell.w || 1, h = cell.h || 1;
+  const px = w <= 1 ? 50 : (cell.u / (w - 1)) * 100;
+  const py = h <= 1 ? 50 : (cell.v / (h - 1)) * 100;
   return {
-    aspectRatio: "1", minWidth: 0, borderRadius: 2,
-    position: "relative", overflow: "hidden",
+    aspectRatio: "1", minWidth: 0, borderRadius: 0,
     backgroundColor: "#aeb7bd",
-    backgroundImage: `linear-gradient(rgba(12,24,34,.08),rgba(12,24,34,.18)),url("${MATERIALS[color] || MATERIALS.steel}")`,
-    backgroundSize: "cover",
-    backgroundPosition: "center",
+    backgroundImage: `url("${MATERIALS[cell.color] || MATERIALS.steel}")`,
+    backgroundSize: `${w * 100}% ${h * 100}%`,
+    backgroundPosition: `${px}% ${py}%`,
     backgroundRepeat: "no-repeat",
-    border: "1px solid rgba(255,255,255,.72)",
-    boxShadow: "inset 0 1px 2px rgba(255,255,255,.75),inset 0 -2px 4px rgba(0,0,0,.35),0 0 0 1px rgba(8,18,25,.5)"
+    boxShadow: "inset 0 0 0 1px rgba(10,20,28,.12)"
   };
 }
 const empty = () => Array.from({length:H}, () => Array(W).fill(0));
@@ -52,7 +61,7 @@ function lock(g) {
   const board=g.board.map(r=>[...r]);
   g.piece.shape.forEach((r,y)=>r.forEach((v,x)=>{
     const yy=g.piece.y+y, xx=g.piece.x+x;
-    if(v && yy>=0 && yy<H) board[yy][xx]=g.piece.color;
+    if(v && yy>=0 && yy<H) board[yy][xx]=textureCell(g.piece.color,x,y,g.piece.shape);
   }));
   const rows=board.filter(r=>r.some(v=>!v)), n=H-rows.length;
   while(rows.length<H) rows.unshift(Array(W).fill(0));
@@ -95,7 +104,7 @@ export default function AdminTetris({onClose}) {
   const cells=g.board.map(r=>[...r]);
   g.piece.shape.forEach((r,y)=>r.forEach((v,x)=>{
     const yy=g.piece.y+y, xx=g.piece.x+x;
-    if(v&&yy>=0&&yy<H&&xx>=0&&xx<W) cells[yy][xx]=g.piece.color;
+    if(v&&yy>=0&&yy<H&&xx>=0&&xx<W) cells[yy][xx]=textureCell(g.piece.color,x,y,g.piece.shape);
   }));
   const btn={border:0,borderRadius:9,padding:"10px 15px",color:"#fff",fontWeight:700,cursor:"pointer"};
   return (
@@ -106,7 +115,7 @@ export default function AdminTetris({onClose}) {
           <button type="button" onClick={onClose} aria-label="Закрыть" style={{...btn,background:"#26364c",fontSize:22,width:42,height:42,padding:0}}>×</button>
         </header>
         <div style={{display:"flex",gap:16,justifyContent:"center",alignItems:"flex-start",flexWrap:"wrap"}}>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(10,minmax(0,1fr))",gap:2,background:"#334155",padding:5,borderRadius:10,width:"min(62vw,300px)",minWidth:220,boxSizing:"border-box"}}>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(10,minmax(0,1fr))",gap:0,background:"#334155",padding:5,borderRadius:10,width:"min(62vw,300px)",minWidth:220,boxSizing:"border-box"}}>
             {cells.flatMap((r,y)=>r.map((c,x)=><div key={y+"-"+x} style={cellStyle(c)} />))}
           </div>
           <aside style={{width:125,maxWidth:"100%",fontSize:13,display:"grid",gap:10}}>
