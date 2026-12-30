@@ -177,6 +177,9 @@ export default function AscMapRussia() {
         setGeoReady(true);
       } catch (error) {
         if (!cancelled) setMapError(error.message || "Не удалось загрузить контуры регионов");
+        // City markers must remain visible even when the external region GeoJSON is unavailable.
+        blueLayer.addTo(map);
+        yellowLayer.addTo(map);
         map.setView([57, 85], 3);
         L.control.layers(null, { "АСЦ — города": blueLayer, "АСЦ-дилеры — города": yellowLayer }).addTo(map);
       }
