@@ -2,22 +2,23 @@ import { useState } from "react";
 
 export default function Header() {
   const [logoFailed, setLogoFailed] = useState(false);
-
   return (
-    <header className="sticky top-0 z-20 bg-white/40 backdrop-blur-md border-b border-white/50 shadow-sm">
-      <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-center">
-        {!logoFailed ? (
-          <img
-            src="https://www.polair.com/local/templates/cult/img/logo.svg"
-            alt="Polair"
-            className="h-8 sm:h-9 w-auto"
-            onError={() => setLogoFailed(true)}
-          />
-        ) : (
-          <span className="text-xl sm:text-2xl font-semibold tracking-wide text-polair-dark">
-            Polair
-          </span>
-        )}
+    <header className="finance-header">
+      <div className="finance-header-inner">
+        <a href="/" className="finance-brand" aria-label="Polair — главная">
+          {!logoFailed ? (
+            <img
+              src="https://www.polair.com/local/templates/cult/img/logo.svg"
+              alt="Polair"
+              onError={() => setLogoFailed(true)}
+            />
+          ) : <span>POLAIR</span>}
+        </a>
+        <div className="finance-header-note">
+          <span className="finance-header-dot" />
+          СИСТЕМА ОТСЛЕЖИВАНИЯ РЕМОНТА
+        </div>
+        <a className="finance-header-link" href="#tracking-query">Проверить заявку <span>↗</span></a>
       </div>
     </header>
   );

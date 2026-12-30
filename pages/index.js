@@ -4,9 +4,9 @@ import Head from "next/head";
 import Header from "../components/Header";
 
 const STATUS_COLORS = {
-  "утвержден": "bg-green-100 text-green-800",
-  "в работе": "bg-yellow-100 text-yellow-800",
-  "отклонен": "bg-red-100 text-red-800",
+  "утвержден": "approved",
+  "в работе": "working",
+  "отклонен": "rejected",
 };
 
 function statusClass(status) {
@@ -14,7 +14,7 @@ function statusClass(status) {
   for (const [k, v] of Object.entries(STATUS_COLORS)) {
     if (key.includes(k)) return v;
   }
-  return "bg-gray-100 text-gray-800";
+  return "neutral";
 }
 
 export default function Home() {
@@ -28,14 +28,11 @@ export default function Home() {
     e?.preventDefault();
     setError("");
     setResults(null);
-
     const trimmed = query.trim();
     if (!trimmed) return;
 
     setLoading(true);
     try {
-      // POST, so that if the text is the admin password it travels in the
-      // request body and not in the URL (URLs end up in server logs).
       const res = await fetch("/api/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -45,13 +42,11 @@ export default function Home() {
       if (!res.ok) {
         setError(data.error || "Ничего не найдено");
       } else if (data.admin) {
-        // The text was the admin password: the server has opened an admin
-        // session, go to the panel.
         router.push("/admin");
       } else {
         setResults(data.results);
       }
-    } catch (err) {
+    } catch {
       setError("Ошибка соединения с сервером. Попробуйте позже.");
     } finally {
       setLoading(false);
@@ -61,63 +56,79 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Отслеживание заявок на ремонт оборудования</title>
+        <title>Polair — отслеживание заявок на ремонт</title>
+        <meta name="description" content="Проверка статуса заявки на ремонт оборудования Polair по номеру заявки или серийному номеру." />
       </Head>
-      <Header />
+      <div className="finance-landing">
+        <Header />
+        <main className="finance-hero">
+          <div className="finance-orb finance-orb-one" aria-hidden="true" />
+          <div className="finance-orb finance-orb-two" aria-hidden="true" />
+          <div className="finance-grid" aria-hidden="true" />
+          <div className="finance-hero-inner">
+            <div className="finance-copy">
+              <div className="finance-eyebrow"><span /> СЕРВИС И ПОДДЕРЖКА POLAIR</div>
+              <h1>Контроль<br />ремонта.<br /><em>Без лишних вопросов.</em></h1>
+              <p className="finance-subtitle">
+                Узнайте актуальный статус заявки на ремонт оборудования — быстро, удобно и в любое время.
+              </p>
+              <div className="finance-proof">
+                <span className="finance-proof-mark">P</span>
+                <span>Единая система отслеживания заявок</span>
+              </div>
+            </div>
 
-      <main className="max-w-2xl mx-auto px-4 py-10 sm:py-16">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 text-center mb-8">
-          Отслеживание заявок на ремонт оборудования
-        </h1>
-
-        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3 mb-3">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Номер заявки или серийный номер"
-            className="ym-disable-keys flex-1 border border-gray-300 rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-polair-blue focus:border-transparent"
-            inputMode="numeric"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-polair-blue hover:bg-polair-dark transition-colors text-white font-medium rounded-lg px-6 py-3 disabled:opacity-60"
-          >
-            {loading ? "Поиск..." : "Найти"}
-          </button>
-        </form>
-
-        <p className="text-gray-500 text-center mb-8 text-sm sm:text-base">
-          Введите номер заявки или серийный номер оборудования для получения информации
-        </p>
-
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm mb-6">
-            {error}
+            <section className="finance-search-panel" aria-label="Поиск заявки">
+              <div className="finance-panel-top">
+                <span className="finance-panel-kicker">ОНЛАЙН-СЕРВИС</span>
+                <span className="finance-live"><i /> Сервис доступен</span>
+              </div>
+              <h2>Где находится<br />ваша заявка?</h2>
+              <p>Введите номер заявки или серийный номер оборудования.</p>
+              <form onSubmit={handleSearch} className="finance-search-form">
+                <label htmlFor="tracking-query">Номер заявки или серийный номер</label>
+                <input
+                  id="tracking-query"
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Например, 12345"
+                  className="ym-disable-keys"
+                  inputMode="numeric"
+                  autoComplete="off"
+                />
+                <button type="submit" disabled={loading}>
+                  {loading ? "Ищем заявку…" : "Найти заявку"}
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </form>
+              <div className="finance-panel-foot">
+                <span className="finance-lock">⌑</span>
+                Поиск по данным вашей заявки
+              </div>
+              {error && <div className="finance-message finance-error">{error}</div>}
+            </section>
           </div>
-        )}
+          <div className="finance-bottomline">
+            <span>POLAIR SERVICE</span>
+            <span>ПРОЗРАЧНОСТЬ НА КАЖДОМ ЭТАПЕ</span>
+            <span>© POLAIR</span>
+          </div>
+        </main>
 
-        {results && results.length > 0 && (
-          <div className="space-y-4">
-            {results.map((r, i) => (
-              <div
-                key={i}
-                className="bg-white border border-gray-200 rounded-xl shadow-sm p-5"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm text-gray-400">
-                    Заявка № {r.ticketNumber || "—"}
-                  </span>
-                  <span
-                    className={`text-xs font-semibold px-3 py-1 rounded-full ${statusClass(
-                      r.status
-                    )}`}
-                  >
-                    {r.status || "Статус не указан"}
-                  </span>
+        {results && (
+          <section className="finance-results">
+            <div className="finance-results-heading">
+              <span className="finance-eyebrow"><span /> РЕЗУЛЬТАТ ПОИСКА</span>
+              <h2>Информация по заявке</h2>
+            </div>
+            {results.length > 0 ? results.map((r, i) => (
+              <article key={i} className="finance-result-card">
+                <div className="finance-result-top">
+                  <span>ЗАЯВКА № {r.ticketNumber || "—"}</span>
+                  <span className={`finance-status ${statusClass(r.status)}`}>{r.status || "Статус не указан"}</span>
                 </div>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <dl className="finance-result-grid">
                   <Row label="Номенклатура" value={r.nomenclature} full />
                   <Row label="Серийный номер" value={r.serialNumber} />
                   <Row label="Исполнитель" value={r.executor} />
@@ -127,11 +138,11 @@ export default function Home() {
                   <Row label="Местонахождение" value={r.location} full />
                   {r.malfunction && <Row label="Неисправность" value={r.malfunction} full />}
                 </dl>
-              </div>
-            ))}
-          </div>
+              </article>
+            )) : <div className="finance-message">По вашему запросу заявок не найдено.</div>}
+          </section>
         )}
-      </main>
+      </div>
     </>
   );
 }
@@ -139,9 +150,9 @@ export default function Home() {
 function Row({ label, value, full }) {
   if (!value) return null;
   return (
-    <div className={full ? "sm:col-span-2" : ""}>
-      <dt className="text-gray-400 text-xs">{label}</dt>
-      <dd className="text-gray-800 font-medium">{value}</dd>
+    <div className={full ? "finance-result-item full" : "finance-result-item"}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
