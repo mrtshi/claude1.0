@@ -6,7 +6,7 @@ const SHAPES = [
   [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]],
   [[0,1,1],[1,1,0]], [[1,1,0],[0,1,1]]
 ];
-const COLORS = ["#38bdf8","#facc15","#a78bfa","#fb923c","#60a5fa","#34d399","#f472b6"];
+const COLORS = ["steel","sand","graphite","copper","blue","green","darksteel"];
 const empty = () => Array.from({length:H}, () => Array(W).fill(0));
 function piece() {
   const i = Math.floor(Math.random() * SHAPES.length);
@@ -79,7 +79,7 @@ export default function AdminTetris({onClose}) {
         </header>
         <div style={{display:"flex",gap:16,justifyContent:"center",alignItems:"flex-start",flexWrap:"wrap"}}>
           <div style={{display:"grid",gridTemplateColumns:"repeat(10,minmax(0,1fr))",gap:2,background:"#334155",padding:5,borderRadius:10,width:"min(62vw,300px)",minWidth:220,boxSizing:"border-box"}}>
-            {cells.flatMap((r,y)=>r.map((c,x)=><div key={y+"-"+x} style={{aspectRatio:"1",borderRadius:3,background:c||"#172337",boxShadow:c?"inset 0 1px 2px #ffffff66":"none"}}/>))}
+            {cells.flatMap((r,y)=>r.map((c,x)=><div key={y+"-"+x} style={c ? {aspectRatio:"1",minWidth:0,borderRadius:2,position:"relative",overflow:"hidden",background:({steel:"linear-gradient(145deg,#f4f6f7 0%,#aeb7bd 24%,#e3e7e9 48%,#7d898f 100%)",sand:"linear-gradient(145deg,#f0f0ed 0%,#aeb2b2 35%,#e1e2df 65%,#858b8d 100%)",graphite:"linear-gradient(145deg,#596267 0%,#20282c 35%,#424b50 70%,#151b1f 100%)",copper:"linear-gradient(145deg,#c8c4bd 0%,#77736e 42%,#d0cbc2 70%,#55514c 100%)",blue:"linear-gradient(145deg,#d8e5ee 0%,#3d78b5 32%,#1e5791 70%,#b8cbd9 100%)",green:"linear-gradient(145deg,#e6eee8 0%,#39a85d 32%,#087c37 72%,#d4e6d8 100%)",darksteel:"linear-gradient(145deg,#777d80 0%,#252b2e 35%,#51595d 70%,#171c1f 100%)"})[c],border:"1px solid rgba(255,255,255,.58)",boxShadow:"inset 0 1px 2px rgba(255,255,255,.9),inset 0 -2px 4px rgba(0,0,0,.38),0 0 0 1px rgba(8,18,25,.5)"}} : {aspectRatio:"1",minWidth:0,borderRadius:2,background:"linear-gradient(145deg,#1b2936,#111c29)",border:"1px solid rgba(255,255,255,.025)",boxShadow:"inset 0 1px 3px rgba(0,0,0,.3)"}}/>))}
           </div>
           <aside style={{width:125,maxWidth:"100%",fontSize:13,display:"grid",gap:10}}>
             <div style={{borderRadius:12,background:"#1e3048",padding:12}}><div style={{color:"#9fb0c5",fontSize:12}}>Счёт</div><div style={{fontSize:26,fontWeight:800}}>{g.score}</div></div>
