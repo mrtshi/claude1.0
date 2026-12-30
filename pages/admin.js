@@ -8,6 +8,7 @@ import RepeatTickets from "../components/RepeatTickets";
 import AdvancedSearch from "../components/AdvancedSearch";
 import RepairDurationStats from "../components/RepairDurationStats";
 import MonitoringDashboard from "../components/MonitoringDashboard";
+import AscMapRussia from "../components/AscMapRussia";
 import { sortStatusEntries } from "../lib/statusOrder";
 
 const TABS = [
@@ -16,6 +17,7 @@ const TABS = [
   { key: "search", label: "Поиск" },
   { key: "repeats", label: "Повторные заявки" },
   { key: "monitoring", label: "Мониторинг" },
+  { key: "ascmap", label: "Карта АСЦ по России" },
 ];
 
 // Quick-select year buttons next to the date range filter. Clicking one
@@ -547,6 +549,8 @@ export default function AdminPage() {
             }
           }}
         />}
+
+        {tab === "ascmap" && <AscMapRussia />}
 
         {tab === "repeats" && (
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.045)] sm:p-6">

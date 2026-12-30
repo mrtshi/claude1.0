@@ -43,3 +43,13 @@ html,body{padding:0;margin:0;background:var(--pbg);color:var(--pt);font-family:I
 .recharts-wrapper text{fill:#52677e;opacity:1;visibility:visible}.recharts-cartesian-axis-tick text{fill:#52677e!important;opacity:1!important;visibility:visible!important}
 @media(max-width:800px){.polair-header-inner{min-height:66px;padding:0 18px}.polair-header-caption{display:none}.tracking-hero{grid-template-columns:1fr;padding:34px 26px 22px;gap:8px}.tracking-hero h1{font-size:38px}.tracking-product-visual img{height:170px}.tracking-search-card{margin:-12px 8px 0;padding:22px 18px 18px}.admin-workspace{padding-top:18px}.admin-workspace>div:first-child{padding:20px;min-height:100px}.admin-workspace>div:first-child:after{right:-40px;opacity:.15}.admin-workspace .flex.gap-2.mb-6.rounded-2xl{overflow-x:auto}}
 @media(max-width:480px){.polair-header-inner{padding:0 14px}.polair-brand img{width:105px}.polair-header-home{font-size:11px}.tracking-hero{border-radius:17px;padding:29px 20px 18px}.tracking-hero h1{font-size:34px}.tracking-product-visual img{height:145px}.tracking-search-heading{align-items:flex-start}.tracking-online{font-size:10px}.tracking-search-form button{min-height:48px}.admin-login{margin:20px 14px 0;padding:23px!important}}
+
+/* Interactive ASC map */
+.asc-map-canvas{width:100%;height:650px;min-height:460px;border-radius:13px;background:#edf3f8;z-index:0}
+.asc-map-dashboard .leaflet-container{font-family:inherit;border-radius:13px;background:#edf3f8}
+.asc-map-dashboard .leaflet-control-layers{border:1px solid #dce5ef;border-radius:10px;box-shadow:0 5px 18px rgba(20,48,82,.12);font-size:12px}
+.asc-map-dashboard .leaflet-popup-content-wrapper{border-radius:11px;box-shadow:0 8px 25px rgba(18,52,90,.16)}
+.asc-map-dashboard .leaflet-popup-content{font-size:12px;line-height:1.5;margin:12px 14px;max-width:260px}
+.asc-map-dashboard .asc-map-popup strong{font-size:14px;color:#12345a}.asc-map-dashboard .asc-map-popup p{margin:8px 0 0;color:#475569}
+.asc-map-dashboard .leaflet-control-attribution{font-size:9px}
+@media(max-width:700px){.asc-map-canvas{height:480px;min-height:380px}}
