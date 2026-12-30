@@ -84,9 +84,27 @@ export default async function handler(req, res) {
   // that is all the data, so every year is shown; with a single year selected only that year appears.
   const monthlyAverageCheck = getMonthlyAverageCheck(effectiveRows, executor || null);
   const years = getYearsPresent(effectiveRows);
-  if ((startDate || "").startsWith("2027-") && !years.includes(2027)) years.push(2027);
+  // Keep the 2027 reporting column visible for the full dataset and for
+  // any selected date range that includes 2027, even before approved
+  // tickets have been entered for that year.
+  const includes2027 = (!startDate || startDate <= "2027-12-31") &&
+    (!endDate || endDate >= "2027-01-01");
+  if (includes2027 && !years.includes(2027)) years.push(2027);
+  years.sort((a, b) => a - b);
+
   const yearlySummary = getYearlySummary(effectiveRows, executor || null, years);
   const costBreakdownByYear = getCostBreakdownByYear(effectiveRows, executor || null);
+  // The monthly cost table also gets an explicit 2027 section when the
+  // selected period includes it, even if there are no approved tickets yet.
+  if (includes2027 && !costBreakdownByYear.years.some((item) => item.year === 2027)) {
+    const zero = {
+      key: "total-2027", label: "Всего за 2027", tickets: 0,
+      work: 0, storageParts: 0, ownParts: 0, transport: 0,
+      other: 0, mileage: 0, total: 0,
+    };
+    costBreakdownByYear.years.push({ year: 2027, months: [], total: zero });
+    costBreakdownByYear.years.sort((a, b) => a.year - b.year);
+  }
 
   const dPeriod = dailyPeriod || "7d";
   const year = YEAR_PERIODS[dPeriod];
